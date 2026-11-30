@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Verify the files that put the ODIN backend on the class server.
 
-Reads docker-compose.yml, nginx_odin_api.conf and socket/socket_server.py and checks that their ports and names
-agree, then asks the app whether the two addresses of the ODIN website get its CORS header. Starts no
-container and no Nginx, and touches no database: no route is registered, so only the headers are answered.
+Reads docker-compose.yml, nginx_odin_api.conf and socket/socket_server.py and checks each against the ports
+and the name the class sign up sheet gives ODIN, then asks the app whether the two addresses of the ODIN
+website get its CORS header. Starts no container and no Nginx, and touches no database: no route is
+registered, so only the headers are answered.
+
+The two files are read as text, with the layout they have today. A check that cannot read a file the way it
+expects fails, so a new layout shows up here and is not passed over.
 
 Usage:  python scripts/verify/verify_odin_deploy.py        (from the flask repo root)
 Exit:   0 all checks passed, 1 otherwise.
@@ -17,6 +21,7 @@ os.environ.setdefault("SECRET_KEY", "verify-odin-deploy")
 
 FLASK_PORT, SOCKET_PORT = 8580, 8581  # from the class sign up sheet
 HOST = "odin-api.opencodingsociety.com"
+LOCAL = "127.0.0.1"  # Nginx on the same server is the only caller
 SITES = ["https://odin.opencodingsociety.com", "https://open-coding-society.github.io"]
 SHARED_IMAGES = {"flask_open", "socket_open", "flask_runner"}  # the template's names, used by other teams
 _failures = []
@@ -40,31 +45,43 @@ def without_comments(text):
 
 def services(compose):
     """Each service of a compose file with its own lines: {"web": "image: ...\\n...", ...}."""
-    found, name = {}, None
+    found, name, inside = {}, None, False
     for line in compose.splitlines():
-        head = re.match(r"^  ([a-z_]+):\s*$", line)
-        if head:
+        if re.match(r"^\S", line):
+            inside = line.rstrip() == "services:"  # any other top-level key ends the services
+            name = None
+            continue
+        head = re.match(r"^  (\S[^:]*):\s*$", line)
+        if inside and head:
             name = head.group(1)
             found[name] = ""
-        elif name and line.startswith("    "):
+        elif inside and name and line.startswith("    "):
             found[name] += line + "\n"
-        elif line.strip() and not line.startswith(" "):
-            name = None  # a new top-level key ends the service
     return found
 
 
 def ports(service):
-    """The (outside, inside) pairs under a service's ports."""
-    return [(int(a), int(b)) for a, b in re.findall(r'-\s*"?(\d+):(\d+)"?', service)]
+    """The (address, outside, inside) of each line under a service's ports; the address is "" when none is given."""
+    lines = re.search(r"^    ports:\n((?:      .*\n)+)", service, re.M)
+    if not lines:
+        return []
+    found = []
+    for line in lines.group(1).splitlines():
+        entry = re.match(r'^\s*-\s*"?(?:([\d.]+):)?(\d+):(\d+)"?\s*$', line)
+        found.append((entry.group(1) or "", int(entry.group(2)), int(entry.group(3))) if entry else line.strip())
+    return found
 
 
 def locations(nginx):
-    """Each location of an Nginx file with the port it proxies to: {"/": 8580, ...}."""
-    found = {}
-    for path, body in re.findall(r"location\s+(\S+)\s*\{([^}]*)\}", nginx):
-        port = re.search(r"proxy_pass\s+http://(?:localhost|127\.0\.0\.1):(\d+)\s*;", body)
-        found[path] = int(port.group(1)) if port else None
-    return found
+    """Each location of an Nginx file, by everything between the word and its brace, with its own lines."""
+    return {head.strip(): body for head, body in re.findall(r"\blocation\b([^{;]*)\{([^}]*)\}", nginx)}
+
+
+def proxied(body):
+    """The port a location proxies to on this server, or what it says in its place."""
+    target = re.findall(r"proxy_pass\s+([^;]+);", body or "")
+    port = re.fullmatch(r"http://(?:localhost|127\.0\.0\.1):(\d+)", target[0]) if len(target) == 1 else None
+    return int(port.group(1)) if port else target
 
 
 def main():
@@ -73,31 +90,41 @@ def main():
           set(compose) == {"web", "socketio", "code_runner"}, str(sorted(compose)))
     web, socket = compose.get("web", ""), compose.get("socketio", "")
 
-    check(f"web is published on {FLASK_PORT}, the same port inside and outside",
-          ports(web) == [(FLASK_PORT, FLASK_PORT)], str(ports(web)))
-    bind = re.search(r"GUNICORN_CMD_ARGS:.*--bind=0\.0\.0\.0:(\d+)", web)
-    check(f"gunicorn listens on {FLASK_PORT} inside the web container",
-          bool(bind) and int(bind.group(1)) == FLASK_PORT, bind.group(0) if bind else "no --bind found")
+    check(f"web is published on {FLASK_PORT} of {LOCAL} only, the same port inside and outside",
+          ports(web) == [(LOCAL, FLASK_PORT, FLASK_PORT)], str(ports(web)))
+    binds = re.findall(r"--bind=(\S+?)[\s\"']", web)
+    check(f"gunicorn listens on {FLASK_PORT} inside the web container", binds == [f"0.0.0.0:{FLASK_PORT}"], str(binds))
+    check("nothing in the web service replaces the Dockerfile's command",
+          not re.search(r"^    (command|entrypoint):", web, re.M))
+    check("the web service runs as a production server, whatever .env says",
+          bool(re.search(r'^      IS_PRODUCTION:\s*"true"\s*$', web, re.M)))
 
-    listens = re.search(r"socketio\.run\([^)]*port\s*=\s*(\d+)", read("socket/socket_server.py"))
-    inside = int(listens.group(1)) if listens else None
-    check(f"the socket is published on {SOCKET_PORT}, onto the port socket_server.py listens on",
-          ports(socket) == [(SOCKET_PORT, inside)], f"{ports(socket)}, listens on {inside}")
+    listens = re.findall(r"socketio\.run\([^)]*port\s*=\s*(\d+)", read("socket/socket_server.py"))
+    inside = int(listens[0]) if len(listens) == 1 else None
+    check(f"the socket is published on {SOCKET_PORT} of {LOCAL} only, onto the port socket_server.py listens on",
+          inside is not None and ports(socket) == [(LOCAL, SOCKET_PORT, inside)], f"{ports(socket)}, listens on {listens}")
+    check("code_runner publishes no port", ports(compose.get("code_runner", "")) == [])
 
-    images = {name: (re.search(r"image:\s*(\S+)", body) or [None, None])[1] for name, body in compose.items()}
-    check("every image has a name of ODIN's own",
-          all(i and i.startswith("odin_") for i in images.values()) and not SHARED_IMAGES & set(images.values()),
+    images = {name: re.findall(r"^    image:\s*(\S+)\s*$", body, re.M) for name, body in compose.items()}
+    named = [found[0] for found in images.values() if len(found) == 1]
+    check("every service has one image, with a name of ODIN's own",
+          len(named) == len(images) and all(n.startswith("odin_") for n in named) and not SHARED_IMAGES & set(named),
           str(images))
-    check("the three image names differ", len(set(images.values())) == len(images), str(images))
+    check("the image names differ", len(set(named)) == len(named), str(images))
 
     nginx = without_comments(read("nginx_odin_api.conf"))
+    check("nginx_odin_api.conf has one server", len(re.findall(r"\bserver\s*\{", nginx)) == 1)
     names = re.findall(r"server_name\s+([^;]+);", nginx)
-    check(f"nginx_odin_api.conf answers for {HOST} and nothing else", names == [HOST], str(names))
-    proxied = locations(nginx)
-    check(f"Nginx sends / to Flask on {FLASK_PORT}", proxied.get("/") == FLASK_PORT, str(proxied))
-    check(f"Nginx sends /socket.io/ to the socket on {SOCKET_PORT}",
-          proxied.get("/socket.io/") == SOCKET_PORT, str(proxied))
-    check("Nginx has no other location", set(proxied) == {"/", "/socket.io/"}, str(sorted(proxied)))
+    check(f"it answers for {HOST} and nothing else", names == [HOST], str(names))
+    found = locations(nginx)
+    check("it has the locations / and /socket.io/ and no other, of any kind",
+          sorted(found) == ["/", "/socket.io/"] and len(re.findall(r"\blocation\b", nginx)) == 2, str(sorted(found)))
+    check(f"/ goes to Flask on {FLASK_PORT}", proxied(found.get("/")) == FLASK_PORT, str(proxied(found.get("/"))))
+    sock = found.get("/socket.io/", "")
+    check(f"/socket.io/ goes to the socket on {SOCKET_PORT}", proxied(sock) == SOCKET_PORT, str(proxied(sock)))
+    check("/socket.io/ passes on the headers that keep a connection open",
+          bool(re.search(r"proxy_http_version\s+1\.1;", sock) and re.search(r"proxy_set_header\s+Upgrade\s+\$http_upgrade;", sock)
+               and re.search(r'proxy_set_header\s+Connection\s+"upgrade";', sock)))
     check("Nginx adds no CORS header of its own", "access-control" not in nginx.lower())
 
     from __init__ import app
@@ -106,9 +133,10 @@ def main():
         r = client.get("/api/odin/site", headers={"Origin": site})
         got = r.headers.getlist("Access-Control-Allow-Origin")
         check(f"{site} is answered with the CORS header, once", got == [site], str(got))
-    r = client.get("/api/odin/site", headers={"Origin": "https://odin.opencodingsociety.com.evil.example"})
-    check("a look-alike address gets no CORS header", r.headers.getlist("Access-Control-Allow-Origin") == [],
-          str(r.headers.getlist("Access-Control-Allow-Origin")))
+    for stranger in ("https://odin.opencodingsociety.com.evil.example", "http://odin.opencodingsociety.com"):
+        r = client.get("/api/odin/site", headers={"Origin": stranger})
+        check(f"{stranger} gets no CORS header", r.headers.getlist("Access-Control-Allow-Origin") == [],
+              str(r.headers.getlist("Access-Control-Allow-Origin")))
 
     print(f"\n{len(_failures)} failed" if _failures else "\nall checks passed")
     return 1 if _failures else 0

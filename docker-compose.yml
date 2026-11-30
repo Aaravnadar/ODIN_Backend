@@ -1,8 +1,16 @@
 version: '3'
-# Ports on the class server, from the sign up sheet: 8580 for Flask and 8581 for the socket.
-# Localhost development (python main.py) stays on 8587. nginx_odin_api.conf sends
-# odin-api.opencodingsociety.com to these ports, and scripts/verify/verify_odin_deploy.py
-# checks that the two files agree.
+# This file runs the ODIN backend on the class server. On localhost use python main.py, on 8587.
+#
+# Ports, from the class sign up sheet: 8580 for Flask and 8581 for the socket. Both are
+# published on 127.0.0.1 only, because Nginx on the same server is their one caller.
+# nginx_odin_api.conf sends odin-api.opencodingsociety.com to them, and
+# scripts/verify/verify_odin_deploy.py checks both files against these ports.
+#
+# Before the first start the server needs:
+#   - a folder name of ODIN's own for this clone: Compose names the project after the folder,
+#     and two clones with one name would start and stop each other's containers
+#   - a .env file with a long random SECRET_KEY and the admin passwords
+#   - the database made once with scripts/db_init.py: instance/volumes/ is not in git
 services:
   web:
     # The class server is shared and so are its image names: a name of ODIN's own keeps
@@ -10,12 +18,16 @@ services:
     image: odin_flask
     build: .
     env_file:
-      - .env # This file is optional; defaults will be used if it does not exist
+      - .env # must exist: Compose stops when the file is missing
     environment:
-      # The Dockerfile binds 8587, as the template does. This puts the server on ODIN's port.
+      # A server, whatever .env says: without a SECRET_KEY of its own the app refuses to start,
+      # sign-in cookies are sent over https only, and submitted code runs in code_runner.
+      IS_PRODUCTION: "true"
+      # The Dockerfile binds 8587, as the template does. This replaces that whole line to put
+      # the server on ODIN's port.
       GUNICORN_CMD_ARGS: "--workers=5 --threads=2 --bind=0.0.0.0:8580 --timeout=30 --access-logfile -"
     ports:
-      - "8580:8580"
+      - "127.0.0.1:8580:8580"
     volumes:
       - ./instance:/app/instance
     restart: unless-stopped
@@ -24,7 +36,7 @@ services:
     image: odin_socket
     build: ./socket
     ports:
-      - "8581:8500" # socket/socket_server.py listens on 8500 inside its container
+      - "127.0.0.1:8581:8500" # socket/socket_server.py listens on 8500 inside its container
     restart: unless-stopped
 
   code_runner:
