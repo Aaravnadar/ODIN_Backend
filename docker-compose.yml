@@ -1,25 +1,34 @@
 version: '3'
+# Ports on the class server, from the sign up sheet: 8580 for Flask and 8581 for the socket.
+# Localhost development (python main.py) stays on 8587. nginx_odin_api.conf sends
+# odin-api.opencodingsociety.com to these ports, and scripts/verify/verify_odin_deploy.py
+# checks that the two files agree.
 services:
   web:
-    image: flask_open
+    # The class server is shared and so are its image names: a name of ODIN's own keeps
+    # another team's build from being started here.
+    image: odin_flask
     build: .
     env_file:
       - .env # This file is optional; defaults will be used if it does not exist
+    environment:
+      # The Dockerfile binds 8587, as the template does. This puts the server on ODIN's port.
+      GUNICORN_CMD_ARGS: "--workers=5 --threads=2 --bind=0.0.0.0:8580 --timeout=30 --access-logfile -"
     ports:
-      - "8587:8587"
+      - "8580:8580"
     volumes:
       - ./instance:/app/instance
     restart: unless-stopped
 
   socketio:
-    image: socket_open
+    image: odin_socket
     build: ./socket
     ports:
-      - "8500:8500"
+      - "8581:8500" # socket/socket_server.py listens on 8500 inside its container
     restart: unless-stopped
 
   code_runner:
-    image: flask_runner
+    image: odin_runner
     build: ./runner
     cap_drop:
       - ALL
