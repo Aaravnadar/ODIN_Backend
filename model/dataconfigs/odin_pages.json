@@ -12,22 +12,15 @@
     {
       "name": "statistics",
       "title": "How common concussions are",
+      "text": "Sources: the CDC's estimate of 1.6 to 3.8 million sport and recreation related concussions a year in the US (Langlois, Rutland-Brown and Wald, Journal of Head Trauma Rehabilitation, 2006). A study of high school football players (McCrea and others, Clinical Journal of Sport Medicine, 2004).",
       "items": [
         {
-          "title": "3,800,000",
-          "text": "Sport related concussions occur each year"
+          "title": "Up to 3,800,000",
+          "text": "Sport and recreation related concussions in the US each year"
         },
         {
-          "title": "50%",
-          "text": "Of concussions go undetected"
-        },
-        {
-          "title": "20%",
-          "text": "High school athletes who play impact sports suffer a concussion each year"
-        },
-        {
-          "title": "$131,500,000",
-          "text": "Amount spent on concussion care per day"
+          "title": "Over 50%",
+          "text": "Of concussions in high school football players went unreported"
         }
       ]
     },
