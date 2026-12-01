@@ -195,6 +195,8 @@
     "DELETE /api/microblog/reaction",
     "POST /api/microblog/reaction",
     "POST /api/microblog/reply",
+    "GET /api/odin/assessments",
+    "POST /api/odin/assessments",
     "POST /api/microblog/topics",
     "PUT /api/microblog/topics",
     "POST /api/microblog/topics/auto-create",
@@ -242,6 +244,7 @@
     "Admin": [
       "GET /api/admin/skill-passport/<int:user_id>",
       "POST /api/gemini/summarize-submissions",
+      "GET /api/odin/admin",
       "POST /api/guest/disable",
       "DELETE /api/guest/window",
       "POST /api/guest/window",

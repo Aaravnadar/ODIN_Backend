@@ -13,6 +13,7 @@ from model.user import User, meets_password_rule, WeakPasswordError
 from model import account_types, guest_window, role_attestation
 from model.google_token import verified_google_email
 from model.github import GitHubUser
+from model.odin_record import OdinSignup
 import os
 
 user_api = Blueprint('user_api', __name__,
@@ -257,6 +258,9 @@ class UserAPI:
 
                 if verified_email or account_types.active_on_signup(account_type):
                     user.activate()
+
+                # Counts the new account for the admin page. It never stops the sign-up.
+                OdinSignup.record(user)
 
                 #print(f"Successfully created user: {user.uid}")
                 # return response, the created user details as a JSON object
@@ -850,6 +854,9 @@ class UserAPI:
                         return jsonify(_without_password(db_user.read()))
                     else:
                         return {'message': f'Failed to create guest account for {uid}, username may already exist'}, 400
+
+                # Counts the new account for the admin page. It never stops the sign-up.
+                OdinSignup.record(user)
 
                 # Return the created user details
                 return jsonify(_without_password(user.read()))

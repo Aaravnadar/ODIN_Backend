@@ -12,6 +12,24 @@
     "menu": "How it works"
   },
   {
+    "name": "eye_test",
+    "title": "Eye-tracking demo",
+    "description": "Play a short browser version of an eye-movement check: follow a dot, jump to targets and hold steady. Your results are saved to your account.",
+    "menu": "Try the demo"
+  },
+  {
+    "name": "records",
+    "title": "My records",
+    "description": "Every demo run you have saved, with your scores over time.",
+    "menu": "My records"
+  },
+  {
+    "name": "marketing",
+    "title": "Marketing",
+    "description": "Who ODIN is for, what we tell them, where we reach them and how we measure it.",
+    "menu": "Marketing"
+  },
+  {
     "name": "about",
     "title": "About",
     "description": "Our mission is to improve concussion care to protect brain health.",
@@ -22,6 +40,11 @@
     "title": "Contact us",
     "description": "For questions about ODIN or the company, call or email us.",
     "menu": "Contact us"
+  },
+  {
+    "name": "admin",
+    "title": "Admin",
+    "description": "Every account, its demo runs and how many people have signed up."
   },
   {
     "name": "not_found",

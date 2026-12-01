@@ -1,13 +1,25 @@
 {
   "home": [
     {
-      "name": "hero",
-      "kicker": "Introducing",
-      "title": "ODIN™",
-      "text": "AI-powered eye-tracking technology for rapid, non-invasive concussion assessments.",
-      "action": "Contact us",
-      "image": "product-headset.jpg",
-      "image_alt": "The ODIN headset from the front: a white headset with the ODIN name and eye mark printed on its face."
+      "name": "start",
+      "kicker": "Start here",
+      "title": "Where do you want to go?",
+      "text": "ODIN uses eye tracking to help assess concussions. Pick a hub to learn how it works, try the browser demo, see your saved results or read our marketing plan."
+    },
+    {
+      "name": "featured",
+      "kicker": "Try it yourself",
+      "title": "Eye-tracking demo",
+      "text": "Three short tasks in your browser, about a minute in all. Sign in first and every run is saved to your records.",
+      "action": "Start the demo"
+    }
+  ],
+  "how_it_works": [
+    {
+      "name": "how_it_works",
+      "text": "During an assessment, ODIN's eye-tracking software measures how the eyes move. A machine-learning model then evaluates those measurements.",
+      "image": "hero-headset-lens.webp",
+      "image_alt": "Green light falls on one lens of a headset, seen up close from the side the wearer looks into."
     },
     {
       "name": "statistics",
@@ -25,17 +37,49 @@
       ]
     },
     {
-      "name": "pitch",
-      "title": "Concussion care for every age",
-      "text": "ODIN gives an objective, data-based concussion assessment. Medical professionals get clear results to base their decisions on. It is made for athletes at every level."
-    }
-  ],
-  "how_it_works": [
+      "name": "measures",
+      "title": "Why the eyes",
+      "text": "Much of the brain takes part in moving the eyes, so a concussion can show up in how they move. Researchers study eye movements like these. ODIN has not said publicly which ones its own assessment uses.",
+      "items": [
+        {
+          "title": "Smooth pursuit",
+          "text": "Following a moving object steadily, without falling behind or jumping ahead."
+        },
+        {
+          "title": "Saccades",
+          "text": "Quick jumps from one point to another. How fast and how accurately the eyes land."
+        },
+        {
+          "title": "Fixation",
+          "text": "Holding the eyes still on one point without drifting."
+        },
+        {
+          "title": "Pupil response",
+          "text": "How the pupils change size when the light changes."
+        }
+      ]
+    },
     {
-      "name": "how_it_works",
-      "text": "During an assessment, ODIN's eye-tracking software measures how the eyes move. A machine-learning model then evaluates those measurements.",
-      "image": "hero-headset-lens.webp",
-      "image_alt": "Green light falls on one lens of a headset, seen up close from the side the wearer looks into."
+      "name": "steps",
+      "title": "An assessment, step by step",
+      "items": [
+        {
+          "title": "1. Put on the headset",
+          "text": "The wearer looks into the headset, which shows the targets and tracks both eyes."
+        },
+        {
+          "title": "2. Follow the targets",
+          "text": "The eye-tracking software records precise measurements of how the eyes move."
+        },
+        {
+          "title": "3. The model evaluates",
+          "text": "A machine-learning model evaluates the measurements."
+        },
+        {
+          "title": "4. Read and share",
+          "text": "A health care professional reads the results and can share them with parents and coaches."
+        }
+      ]
     },
     {
       "name": "features",
@@ -59,6 +103,180 @@
       ],
       "image": "product-headset.jpg",
       "image_alt": "The ODIN headset from the front: a white headset with the ODIN name and eye mark printed on its face."
+    },
+    {
+      "name": "pitch",
+      "title": "Concussion care for every age",
+      "text": "ODIN gives an objective, data-based concussion assessment. Medical professionals get clear results to base their decisions on. It is made for athletes at every level."
+    }
+  ],
+  "eye_test": [
+    {
+      "name": "intro",
+      "text": "This is a practice version of an eye-movement check that runs in your browser. Your mouse or finger stands in for your eyes, since a web page cannot track them. It is for learning what an assessment feels like, not for checking for a concussion."
+    },
+    {
+      "name": "tasks",
+      "title": "The three tasks",
+      "items": [
+        {
+          "title": "Follow",
+          "text": "A dot moves around the box for 15 seconds. Keep your pointer on it. This stands in for smooth pursuit."
+        },
+        {
+          "title": "Jump",
+          "text": "A target appears somewhere new 8 times. Move to it and click it as fast as you can. This stands in for saccades."
+        },
+        {
+          "title": "Hold",
+          "text": "Keep your pointer on the centre point for 8 seconds while a distraction moves nearby. This stands in for fixation."
+        }
+      ]
+    },
+    {
+      "name": "warning",
+      "title": "Not a medical test",
+      "text": "The demo cannot tell you whether you have a concussion. If you have hit your head and have a headache, dizziness, confusion, blurred vision or any other symptom, stop playing and see a doctor or call emergency services."
+    }
+  ],
+  "records": [
+    {
+      "name": "intro",
+      "text": "Every eye-tracking demo run you save shows here, newest first. These are practice scores from a browser game, not medical results."
+    }
+  ],
+  "marketing": [
+    {
+      "name": "intro",
+      "kicker": "Marketing plan",
+      "title": "Getting ODIN to the people who need it",
+      "text": "This is our team's concept marketing plan for ODIN: who we want to reach, what we tell them, where we reach them and how we will know it is working. It is a student plan for this concept site, not ODIN's own.",
+      "image": "product-headset.jpg",
+      "image_alt": "The ODIN headset from the front: a white headset with the ODIN name and eye mark printed on its face."
+    },
+    {
+      "name": "audience",
+      "title": "Who it is for",
+      "items": [
+        {
+          "title": "Athletic trainers",
+          "text": "The first person on the field after a hit. They need a quick, portable check they can trust on the sideline."
+        },
+        {
+          "title": "Team physicians and clinics",
+          "text": "Sports medicine doctors who want objective numbers to back up a return-to-play decision."
+        },
+        {
+          "title": "School and youth sports programs",
+          "text": "Athletic directors and league organisers who are responsible for many young athletes and limited budgets."
+        },
+        {
+          "title": "Parents and coaches",
+          "text": "Not the buyers, but the people who ask for better concussion care and who receive the shared results."
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "title": "What we tell them",
+      "text": "For athletic trainers and sports medicine teams who have to make a call on a possible concussion, ODIN is a portable headset that turns eye movements into clear, objective measurements in real time. Today, many concussion checks rely on symptoms an athlete may hide. ODIN adds data that does not depend on what the athlete says.\n\nEvery claim we make has to match the device's status: it is an investigational product for research use, so we talk about measuring and supporting decisions, never about diagnosing."
+    },
+    {
+      "name": "pillars",
+      "title": "Our four message pillars",
+      "items": [
+        {
+          "title": "Objective",
+          "text": "Measurements from the eyes, not just answers to a symptom checklist."
+        },
+        {
+          "title": "Fast",
+          "text": "Results in real time, at the point of care."
+        },
+        {
+          "title": "Portable",
+          "text": "A headset that travels with the team to every game."
+        },
+        {
+          "title": "Shareable",
+          "text": "Results the whole care team, parents and coaches can read."
+        }
+      ]
+    },
+    {
+      "name": "channels",
+      "title": "Where we reach them",
+      "items": [
+        {
+          "title": "Instagram",
+          "text": "Short videos of the headset in use, athlete stories and concussion awareness facts with their sources."
+        },
+        {
+          "title": "LinkedIn",
+          "text": "Research updates and posts aimed at athletic trainers, team physicians and sports medicine clinics."
+        },
+        {
+          "title": "Conferences",
+          "text": "Live demos at athletic training and sports medicine conferences, where buyers try the headset themselves."
+        },
+        {
+          "title": "Pilot programs",
+          "text": "Research partnerships with local high schools and colleges, which turn into case studies."
+        },
+        {
+          "title": "This website",
+          "text": "The hub that every other channel points to, with a browser demo anyone can try in a minute."
+        }
+      ]
+    },
+    {
+      "name": "funnel",
+      "title": "From first look to pilot",
+      "text": "We measure each step on this site: the admin page counts every new account the moment it signs up and every demo run saved.",
+      "items": [
+        {
+          "title": "1. Notice",
+          "text": "Someone sees a post, a talk or a referral and visits the site."
+        },
+        {
+          "title": "2. Learn",
+          "text": "They read How it works and the statistics hub."
+        },
+        {
+          "title": "3. Try",
+          "text": "They play the eye-tracking demo and see their own results."
+        },
+        {
+          "title": "4. Sign up",
+          "text": "They make an account so their runs are saved. We count each sign-up."
+        },
+        {
+          "title": "5. Talk to us",
+          "text": "A trainer, clinic or school contacts us about a research pilot."
+        }
+      ]
+    },
+    {
+      "name": "metrics",
+      "title": "How we will know it is working",
+      "items": [
+        {
+          "title": "Sign-ups",
+          "text": "New accounts each week, from the admin page."
+        },
+        {
+          "title": "Demo runs",
+          "text": "How many visitors finish the demo, and how many come back to run it again."
+        },
+        {
+          "title": "Contact requests",
+          "text": "Messages from trainers, clinics and schools asking about a pilot."
+        },
+        {
+          "title": "Social reach",
+          "text": "Followers and shares on Instagram and LinkedIn, and visits that come from them."
+        }
+      ]
     }
   ],
   "about": [
@@ -67,6 +285,29 @@
       "text": "ODIN Diagnostics is a team of engineers, entrepreneurs and athletes working on concussion care.\n\nOur mission is to improve concussion care to protect brain health. Finding a concussion early means treatment can start early, which helps prevent further damage after the injury.\n\nWe also aim to guide evidence-based treatment that reduces long-term effects.",
       "image": "hero-headset-lens.webp",
       "image_alt": "Green light falls on one lens of a headset, seen up close from the side the wearer looks into."
+    },
+    {
+      "name": "project",
+      "title": "About this concept site",
+      "text": "Students at Open Coding Society built this site as a concept for ODIN. It is not ODIN's official website.\n\nThe headset sends nothing to this site yet, so the eye-tracking demo runs in the browser instead and saves its results the same way headset results could be saved one day."
+    },
+    {
+      "name": "data",
+      "title": "What this site keeps",
+      "items": [
+        {
+          "title": "Your account",
+          "text": "Your name, user ID, email and role, so you can sign in."
+        },
+        {
+          "title": "When you signed up",
+          "text": "The date and time your account was made, so we can count how many people use the site."
+        },
+        {
+          "title": "Your demo runs",
+          "text": "The measurements and scores of each demo run you save. An admin can see them."
+        }
+      ]
     }
   ],
   "contact": [
@@ -91,6 +332,12 @@
       "image": "partner-evonexus.png",
       "image_alt": "EvoNexus portfolio company",
       "image_link": "https://evonexus.org/"
+    }
+  ],
+  "admin": [
+    {
+      "name": "intro",
+      "text": "Every account in the database, how many people have signed up and each account's saved demo runs. Only an Admin account can see this page's data."
     }
   ],
   "not_found": [
