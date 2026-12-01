@@ -7,7 +7,7 @@ before and after to prove it was never touched.
 Usage:  python scripts/verify/verify_odin_images.py        (from the flask repo root)
 Exit:   0 all checks passed, 1 otherwise.
 """
-import hashlib, os, re, secrets, sys, tempfile
+import hashlib, json, os, re, secrets, sys, tempfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 os.chdir(REPO)
@@ -24,6 +24,10 @@ CONTENT_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jp
 # What an SVG must not hold: script in any form, or anything fetched from another site
 UNSAFE_SVG = re.compile(r"<(?:[\w-]+:)?script\b|\son\w+\s*=|<(?:[\w-]+:)?foreignObject\b|javascript:|@import"
                         r"|(?:href|src)\s*=\s*[\"']\s*(?:https?:)?//|url\(\s*[\"']?\s*(?:https?:)?//", re.I)
+# The files that name the site's images: the site basics (logos, icon) and the pages' sections
+CONTENT_FILES = [os.path.join(REPO, "model", "dataconfigs", name) for name in ("odin_site.json", "odin_pages.json")]
+# Images on no page that stay on purpose. Each one is explained in odin/images/README.md.
+KEPT_UNUSED = {"eye-tracking.webp"}
 _failures = []
 
 
@@ -36,6 +40,26 @@ def check(label, cond, detail=""):
 def sha256(path):
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
+
+
+def named_in_content():
+    """Every text value in the content files. An image is used when one of these is its file name."""
+    found = set()
+
+    def walk(value):
+        if isinstance(value, str):
+            found.add(value)
+        elif isinstance(value, dict):
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    for path in CONTENT_FILES:
+        with open(path, encoding="utf-8") as fh:
+            walk(json.load(fh))
+    return found
 
 
 def webp_loops(path):
@@ -104,6 +128,14 @@ def main():
     with open(os.path.join(IMAGE_FOLDER, "README.md"), encoding="utf-8") as fh:
         listed = sorted(re.findall(r"^\| `([^`]+)` \|", fh.read(), flags=re.M))
     check("the README's table lists exactly the images in the folder", listed == images, f"{listed} vs {images}")
+    # The route serves any image in the folder, so a file no page names could still be fetched
+    named = named_in_content()
+    unused = [name for name in images if name not in named and name not in KEPT_UNUSED]
+    check("the content or the site basics names every image, so none is served unused", not unused, unused)
+    check("every image kept unused on purpose is still in the folder", KEPT_UNUSED <= set(images),
+          sorted(KEPT_UNUSED - set(images)))
+    check("no team photo is kept: ODIN's team asked not to be listed (issue 12)",
+          not [name for name in images if name.startswith("team-")])
     for name in (n for n in images if n.endswith(".svg")):
         with open(os.path.join(IMAGE_FOLDER, name), encoding="utf-8") as fh:
             svg = fh.read()

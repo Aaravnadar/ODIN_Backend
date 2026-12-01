@@ -6,7 +6,7 @@ This folder is outside `static/`, so that route is the only address they have.
 
 Each file comes from an image on <https://odin-diagnostics.com/>, used with ODIN's
 agreement. The two logos and the site icon are the original files. The other
-seven are smaller copies, because the originals are between 1.5 and 4.4 MB each.
+four are smaller copies, because the originals are between 1.5 and 4.4 MB each.
 
 | File | From the current site | Shows |
 | --- | --- | --- |
@@ -16,9 +16,6 @@ seven are smaller copies, because the originals are between 1.5 and 4.4 MB each.
 | `hero-headset-lens.webp` | `/images/hero/vr_green.png` | A close view of a headset lens in green light. The original site puts it behind the opening text of its home page |
 | `product-headset.jpg` | `/images/capabilities/V3_ODIN2.jpg` | The ODIN headset |
 | `eye-tracking.webp` | `/images/eyetracking/EyeOpen.gif` | Two eyes opening. It plays once and rests on the open eyes |
-| `team-marina-zellers.webp` | `/images/about/marina_zellers.jpeg` | Marina Zellers |
-| `team-michael-noon.webp` | `/images/about/michael_noon.jpeg` | Michael Noon |
-| `team-connor-fourt.webp` | `/images/about/connor_fourt.jpeg` | Connor Fourt |
 | `partner-evonexus.png` | `/images/about/evo_nexus.png` | The EvoNexus logo in white, on a clear background |
 
 ## What was changed
@@ -29,10 +26,7 @@ Size and file type. The lens photo also has a thin line trimmed from its top and
   and a white one along its bottom edge. Two rows of pixels are trimmed from the top and six
   from the bottom, out of 2820, so both are gone. It is saved at a high quality setting,
   because a lower one left bands in the dark parts of the picture.
-- The headset photo is 1600 pixels wide and the team photos are 640 pixels square.
-- The team photos came round, with clear corners. Their files on the site are
-  PNG images named `.jpeg`. They are WebP here, which keeps the clear corners at
-  a small size.
+- The headset photo is 1600 pixels wide.
 - The eye picture has the same 46 frames and timing as the original GIF, saved as an
   animated WebP at about an eighth of the size. The original loops without end. This
   one plays once, about two seconds, and stops: a page gives a visitor no way to pause
@@ -48,18 +42,22 @@ Size and file type. The lens photo also has a thin line trimmed from its top and
   cover this site.
 - `logo-light.svg` is ODIN's own file, and its mark is black, so on a dark
   background only the name shows clearly. Ask ODIN for a version with a white mark.
-- Connor Heffler's photo is not here yet. The file on the current site
-  (`/images/about/connor_heffler_square.JPG`) is marked "Photo by Ruby Wallau for
-  CIE", copyright Ruby Wallau 2024. It can be added once ODIN confirms that the
-  photographer's permission covers this site, with the credit kept.
+- There are no team photos. ODIN's team asked not to be listed on the site, so
+  their photos were taken out (issue 12).
+- `eye-tracking.webp` is on no page today: the how it works page shows the lens
+  photo in its place. It is kept on purpose, so a page can use it again, and the
+  check below names it as the one image allowed to sit unused.
 - Two images on the current site are left out. `logo-2.svg` is a leftover logo
   from a website template, not ODIN's. `download (1).png` is a LinkedIn icon.
 
 ## Adding an image
 
-Put a web-sized file here with a lowercase name of words joined by hyphens, and
-add it to the table. The route serves only `.svg`, `.png`, `.jpg`, `.jpeg`,
-`.gif` and `.webp` files from this folder (`model/odin_image.py`).
+Put a web-sized file here with a lowercase name of words joined by hyphens, add
+it to the table, and name it in the content (`model/dataconfigs/odin_pages.json`)
+or the site basics (`model/dataconfigs/odin_site.json`). The route serves only
+`.svg`, `.png`, `.jpg`, `.jpeg`, `.gif` and `.webp` files from this folder
+(`model/odin_image.py`), so a file no page names could still be fetched by anyone.
 `python scripts/verify/verify_odin_images.py` checks the folder: the names, the
-table, a 1 MB limit on each file, and that an SVG holds no script and loads
-nothing from another site.
+table, that the content names every image, a 1 MB limit on each file, and that an
+SVG holds no script and loads nothing from another site. When an image leaves the
+content, take its file and its row out too.
