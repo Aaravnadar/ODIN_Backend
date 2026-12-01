@@ -98,6 +98,13 @@ def main():
           not re.search(r"^    (command|entrypoint):", web, re.M))
     check("the web service runs as a production server, whatever .env says",
           bool(re.search(r'^      IS_PRODUCTION:\s*"true"\s*$', web, re.M)))
+    # The cookies are set for every opencodingsociety.com host, so the template's default names would be
+    # shared with the other backends there
+    cookies = dict(re.findall(r'^      (JWT_TOKEN_NAME|SESSION_COOKIE_NAME):\s*"([^"]+)"\s*$', web, re.M))
+    template = {"JWT_TOKEN_NAME": "jwt_python_flask", "SESSION_COOKIE_NAME": "sess_python_flask"}
+    check("the sign-in cookies have names of ODIN's own, not the template's",
+          set(cookies) == set(template) and all(cookies[k] != template[k] and "odin" in cookies[k] for k in template)
+          and len(set(cookies.values())) == 2, str(cookies))
 
     listens = re.findall(r"socketio\.run\([^)]*port\s*=\s*(\d+)", read("socket/socket_server.py"))
     inside = int(listens[0]) if len(listens) == 1 else None

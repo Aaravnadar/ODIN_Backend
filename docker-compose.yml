@@ -23,6 +23,11 @@ services:
       # A server, whatever .env says: without a SECRET_KEY of its own the app refuses to start,
       # sign-in cookies are sent over https only, and submitted code runs in code_runner.
       IS_PRODUCTION: "true"
+      # Sign-in cookies are set for all of opencodingsociety.com, where other backends from this
+      # template run too. With names of ODIN's own, signing in here does not replace their
+      # cookie, and theirs is not read as ODIN's.
+      JWT_TOKEN_NAME: "jwt_odin"
+      SESSION_COOKIE_NAME: "sess_odin"
       # The Dockerfile binds 8587, as the template does. This replaces that whole line to put
       # the server on ODIN's port.
       GUNICORN_CMD_ARGS: "--workers=5 --threads=2 --bind=0.0.0.0:8580 --timeout=30 --access-logfile -"
