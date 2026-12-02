@@ -38,6 +38,7 @@ from api.snapshot_proxy import snapshot_proxy
 from api.rfid_api import rfid_api
 from api.presence_api import presence_api
 from api.odin_api import odin_api  # ODIN Diagnostics website content
+from api.odin_records_api import odin_records_api  # ODIN eye-tracking demo runs and sign-up counts
 #from api.announcement import announcement_api ##temporary revert
 
 # database Initialization functions
@@ -61,6 +62,7 @@ from hacks.jokes import initJokes
 from model.odin_page import initOdinPages
 from model.odin_section import initOdinSections
 from model.odin_site import initOdinSite
+from model.odin_record import initOdinRecords
 # from model.announcement import Announcement ##temporary revert
 
 # server only Views
@@ -104,6 +106,7 @@ app.register_blueprint(snapshot_proxy)  # Register the snapshot proxy API
 app.register_blueprint(rfid_api)  # Register the RFID attendance API
 app.register_blueprint(presence_api)  # Register the generic presence event API
 app.register_blueprint(odin_api)  # Register the ODIN Diagnostics website content API
+app.register_blueprint(odin_records_api)  # Register the ODIN demo runs and sign-up counts API
 # app.register_blueprint(announcement_api) ##temporary revert
 
 # Jokes file initialization
@@ -313,6 +316,7 @@ def generate_data():
     initOdinSite()  # ODIN site basics from model/dataconfigs/odin_site.json
     initOdinPages()  # ODIN pages and their menu words from model/dataconfigs/odin_page_list.json
     initOdinSections()  # ODIN page sections from model/dataconfigs/odin_pages.json
+    initOdinRecords()  # the sign-up and demo run tables
 
 # Register the custom command group with the Flask application
 app.cli.add_command(custom_cli)

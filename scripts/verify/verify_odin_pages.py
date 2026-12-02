@@ -20,10 +20,15 @@ REAL_DB = os.path.join(REPO, "instance", "volumes", "user_management.db")
 PASSWORD = "Aa1!" + secrets.token_urlsafe(16)
 URL = "/api/odin/page"
 HOME = URL + "?name=home"
-# The home page's sections, in the order the page shows them
-HOME_ORDER = ["hero", "statistics", "pitch"]
+# The page of the real seed these checks change and read back: it has a section with an image and
+# no list (HERO), one with a title, text and a list (STATS) and one with a title and text (PITCH).
+REF = "how_it_works"
+REF_URL = URL + "?name=" + REF
+HERO, STATS, PITCH = "how_it_works", "statistics", "pitch"
+# That page's sections, in the order the page shows them
+HOME_ORDER = ["how_it_works", "statistics", "measures", "steps", "features", "pitch"]
 # Every page the seed holds
-PAGES = ["home", "how_it_works", "about", "contact", "not_found"]
+PAGES = ["home", "how_it_works", "eye_test", "records", "marketing", "about", "contact", "admin", "not_found"]
 FILE = "odin_pages.json: "
 _failures = []
 
@@ -76,13 +81,13 @@ def main():
         return {"name": section["name"], **{key: section.get(key) for key in FIELDS}, "items": section.get("items", [])}
 
     def place(name):
-        """Where a section comes in the real seed's home page, counting from 1 as the messages do."""
-        return [section["name"] for section in seed["home"]].index(name) + 1
+        """Where a section comes in the real seed's REF page, counting from 1 as the messages do."""
+        return [section["name"] for section in seed[REF]].index(name) + 1
 
     def with_section(which, **parts):
-        """The real seed with these parts of one home section changed. A part given as None is removed."""
+        """The real seed with these parts of one REF section changed. A part given as None is removed."""
         changed = copy.deepcopy(seed)
-        section = changed["home"][place(which) - 1]
+        section = changed[REF][place(which) - 1]
         for key, value in parts.items():
             if value is None:
                 section.pop(key, None)
@@ -134,10 +139,10 @@ def main():
         return app.test_client().get(f"{URL}?name={page}").get_json()
 
     def order():
-        return [section["name"] for section in served()["sections"]]
+        return [section["name"] for section in served(REF)["sections"]]
 
     def saved(name):
-        return OdinSection.query.filter_by(page="home", name=name).first()
+        return OdinSection.query.filter_by(page=REF, name=name).first()
 
     def session_client(role):
         """A client signed in through the Flask session login as a new account of this role."""
@@ -226,9 +231,9 @@ def main():
     rule = f"must be at most {NAME_MAX} lowercase letters, digits and underscores, and start with a letter"
     for bad in ("Home", "1home", "home page", "home-page", "", "x" * (NAME_MAX + 1)):
         refused(f"the page name {bad[:12]!r} is refused", {bad: seed["home"]}, f"the page name {bad!r} {rule}")
-        refused(f"the section name {bad[:12]!r} is refused", with_section("hero", name=bad), f"home section {place('hero')}: name {rule}")
-    refused("a section name that is not text is refused", with_section("hero", name=5), f"home section {place('hero')}: name {rule}")
-    refused("a section without a name is refused", with_section("hero", name=None), f"home section {place('hero')}: name is required")
+        refused(f"the section name {bad[:12]!r} is refused", with_section(HERO, name=bad), f"{REF} section {place(HERO)}: name {rule}")
+    refused("a section name that is not text is refused", with_section(HERO, name=5), f"{REF} section {place(HERO)}: name {rule}")
+    refused("a section without a name is refused", with_section(HERO, name=None), f"{REF} section {place(HERO)}: name is required")
     longest = {"x" * NAME_MAX: [{"name": "y" * NAME_MAX, "title": "T"}]}
     check("a page name and a section name of the longest length are accepted and served",
           run_seed(longest) == ["x" * NAME_MAX + "." + "y" * NAME_MAX] and served("x" * NAME_MAX)["sections"][0]["name"] == "y" * NAME_MAX)
@@ -239,38 +244,38 @@ def main():
     refused("two sections with one name on a page are refused",
             {"home": [seed["home"][0], seed["home"][1], seed["home"][0]]}, f"home has two sections named {seed['home'][0]['name']}")
     check("the same section name on two pages is accepted",
-          sorted(run_seed({"home": [seed["home"][0]], "about": [seed["home"][0]]})) == ["about.hero", "home.hero"])
+          sorted(run_seed({"home": [seed["home"][0]], "about": [seed["home"][0]]})) == [f"about.{seed['home'][0]['name']}", f"home.{seed['home'][0]['name']}"])
     clear()
 
     # The parts of a section
-    stats = f"home section {place('statistics')}: "
+    stats = f"{REF} section {place(STATS)}: "
     refused("a part a section does not have is refused, so a misspelled one is not dropped",
-            with_section("statistics", titel="ODIN"), stats + "a section has no part named titel")
+            with_section(STATS, titel="ODIN"), stats + "a section has no part named titel")
     for key, (kind, size) in FIELDS.items():
-        refused(f"{key}: a value that is not text is refused", with_section("statistics", **{key: 42}), stats + f"{key} must be text")
-        refused(f"{key}: a blank value is refused", with_section("statistics", **{key: "   "}), stats + f"{key} must not be blank")
+        refused(f"{key}: a value that is not text is refused", with_section(STATS, **{key: 42}), stats + f"{key} must be text")
+        refused(f"{key}: a blank value is refused", with_section(STATS, **{key: "   "}), stats + f"{key} must not be blank")
         refused(f"{key}: a value longer than {size} characters is refused",
-                with_section("statistics", **{key: "x" * (size + 1)}), stats + f"{key} must be at most {size} characters")
+                with_section(STATS, **{key: "x" * (size + 1)}), stats + f"{key} must be at most {size} characters")
     refused("a value of only a character that does not show is refused as blank",
-            with_section("statistics", title="​"), stats + "title must not be blank")
+            with_section(STATS, title="​"), stats + "title must not be blank")
     refused("a value with half of a character pair is refused before the database sees it",
-            json.dumps(with_section("statistics", title="broken \ud83d")), stats + "title has a broken character that cannot be saved")
+            json.dumps(with_section(STATS, title="broken \ud83d")), stats + "title has a broken character that cannot be saved")
     fullest = {"name": "full", **{key: "x" * size for key, (kind, size) in FIELDS.items() if kind == "text" and key != "image_alt"}}
     check("every text part of the longest length is accepted and served whole",
           run_seed({"home": [fullest]}) == ["home.full"] and served()["sections"][0] == as_served(fullest))
     clear()
-    hero = f"home section {place('hero')}: "
+    hero = f"{REF} section {place(HERO)}: "
     for bad in ("missing.svg", "../main.py", "README.md", "PRODUCT-HEADSET.JPG"):
-        refused(f"image: {bad!r} is refused", with_section("hero", image=bad), hero + "image must name an image in odin/images/")
-    refused("an image without its description is refused", with_section("hero", image_alt=None), hero + "image needs image_alt, and image_alt needs image")
-    refused("a description without its image is refused", with_section("hero", image=None), hero + "image needs image_alt, and image_alt needs image")
+        refused(f"image: {bad!r} is refused", with_section(HERO, image=bad), hero + "image must name an image in odin/images/")
+    refused("an image without its description is refused", with_section(HERO, image_alt=None), hero + "image needs image_alt, and image_alt needs image")
+    refused("a description without its image is refused", with_section(HERO, image=None), hero + "image needs image_alt, and image_alt needs image")
     bad_links = ("http://evonexus.org/", "evonexus.org", "javascript:alert(1)", "https://", "https://user:pass@a.example/",
                  "https://a.example/x y", "https://a.example/\"onclick", "https://a.example/<x>", "/about/")
     for bad in bad_links:
-        refused(f"link: {bad!r} is refused", with_section("hero", image_link=bad),
+        refused(f"link: {bad!r} is refused", with_section(HERO, image_link=bad),
                 hero + "image_link must be a full https link, such as https://example.com/page")
-    refused("a link without an image to follow it from is refused", with_section("statistics", image_link="https://example.com/"),
-            f"home section {place('statistics')}: image_link needs an image, which is what a visitor follows it from")
+    refused("a link without an image to follow it from is refused", with_section(STATS, image_link="https://example.com/"),
+            f"{REF} section {place(STATS)}: image_link needs an image, which is what a visitor follows it from")
     check("a section with an image and a link is saved, and the link is served",
           run_seed({"home": [{"name": "logo", "image": "partner-evonexus.png", "image_alt": "A logo", "image_link": "https://one.example/"}]})
           == ["home.logo"] and served()["sections"][0]["image_link"] == "https://one.example/")
@@ -302,22 +307,22 @@ def main():
         clear()
 
     # The items of a section
-    item = seed["home"][place("statistics") - 1]["items"][0]
+    item = seed[REF][place(STATS) - 1]["items"][0]
     for label, bad in (("an object", {}), ("an empty list", []), ("text", "one"), ("a number", 4)):
-        refused(f"items that are {label} are refused", with_section("statistics", items=bad),
+        refused(f"items that are {label} are refused", with_section(STATS, items=bad),
                 stats + "items must be a list with at least one item, or be left out")
-    refused("an item that is not an object is refused", with_section("statistics", items=[item, "50%"]), stats + "item 2 must be a JSON object")
+    refused("an item that is not an object is refused", with_section(STATS, items=[item, "50%"]), stats + "item 2 must be a JSON object")
     refused("a part an item does not have is refused",
-            with_section("statistics", items=[{**item, "value": "50%"}]), stats + "item 1: an item has no part named value")
+            with_section(STATS, items=[{**item, "value": "50%"}]), stats + "item 1: an item has no part named value")
     for key, (kind, size) in ITEM_FIELDS.items():
         without = {k: v for k, v in item.items() if k != key}
-        refused(f"an item without {key} is refused", with_section("statistics", items=[item, without]), stats + f"item 2: {key} is required")
+        refused(f"an item without {key} is refused", with_section(STATS, items=[item, without]), stats + f"item 2: {key} is required")
         refused(f"an item whose {key} is not text is refused",
-                with_section("statistics", items=[item, {**item, key: 50}]), stats + f"item 2: {key} must be text")
+                with_section(STATS, items=[item, {**item, key: 50}]), stats + f"item 2: {key} must be text")
         refused(f"an item whose {key} is blank is refused",
-                with_section("statistics", items=[item, {**item, key: " "}]), stats + f"item 2: {key} must not be blank")
+                with_section(STATS, items=[item, {**item, key: " "}]), stats + f"item 2: {key} must not be blank")
         refused(f"an item whose {key} is longer than {size} characters is refused",
-                with_section("statistics", items=[item, {**item, key: "x" * (size + 1)}]), stats + f"item 2: {key} must be at most {size} characters")
+                with_section(STATS, items=[item, {**item, key: "x" * (size + 1)}]), stats + f"item 2: {key} must be at most {size} characters")
 
     # All or nothing
     refused("a problem on a later page saves nothing from the pages before it",
@@ -350,7 +355,7 @@ def main():
         code = init_odin_site.main()
     printed = out.getvalue().strip().splitlines()
     check("init_odin_site.py seeds an empty database, and prints what each seed did",
-          code == 0 and rows() == seeded and len(printed) == 3 and "home.hero" in printed[2], printed)
+          code == 0 and rows() == seeded and len(printed) == 3 and f"home.{seed['home'][0]['name']}" in printed[2], printed)
     code, message = init_odin_site.seed_sections()
     check("init_odin_site.py run again changes nothing, and says so", code == 0 and rows() == seeded and "Nothing changed" in message, message)
     out = io.StringIO()
@@ -368,12 +373,13 @@ def main():
         flask_main.generate_data(args=[], standalone_mode=False)
     check("generate_data, which db_init.py runs, seeds the page sections", rows() == sum(len(sections) for sections in seed.values()))
 
-    r = anon.get(HOME)
+    check("the home page is served", anon.get(HOME).status_code == 200)
+    r = anon.get(REF_URL)
     body = r.get_json()
     check("GET needs no login", r.status_code == 200, r.status_code)
     check("GET returns the page's name, title, description and sections",
-          sorted(body) == ["description", "page", "sections", "title"] and body["page"] == "home", body)
-    check("the home page's sections come in the order the page shows them", order() == HOME_ORDER, order())
+          sorted(body) == ["description", "page", "sections", "title"] and body["page"] == REF, body)
+    check(f"the {REF} page's sections come in the order the page shows them", order() == HOME_ORDER, order())
     check("the seed holds exactly the pages the site has", list(seed) == PAGES, list(seed))
     notice = (anon.get("/api/odin/site").get_json() or {}).get("notice")
     texts = [section.get("text") for sections in seed.values() for section in sections]
@@ -383,6 +389,12 @@ def main():
         got = anon.get(URL, query_string={"name": page}).get_json() or {}
         check(f"the {page} page is served with the sections odin_pages.json holds for it",
               got.get("sections") == [as_served(section) for section in seed[page]], got)
+    served_text = {page: {section["name"]: section for section in served(page)["sections"]} for page in ("about", "marketing", "eye_test")}
+    check("the marketing page holds its plan: audience, message, channels, funnel and metrics",
+          all(name in served_text["marketing"] for name in ("intro", "audience", "message", "pillars", "channels", "funnel", "metrics"))
+          and all(served_text["marketing"][name]["items"] for name in ("audience", "pillars", "channels", "funnel", "metrics")))
+    check("the eye-tracking demo page says it is not a medical test",
+          "not a medical test" in (served_text["eye_test"]["warning"]["title"] or "").lower())
     mission = served("about")["sections"][0]["text"]
     check("the about page's mission keeps its three paragraphs, with a blank line between them",
           len(mission.split("\n\n")) == 3 and all(part.strip() for part in mission.split("\n\n")), mission)
@@ -392,8 +404,8 @@ def main():
     check("each section has its name, every key in FIELDS and its items, and nothing else",
           all(sorted(section) == sorted(["name", "items", *FIELDS]) for section in body["sections"]))
     check("GET returns what odin_pages.json holds, with null for a part a section does not have",
-          body["sections"] == [as_served(section) for section in seed["home"]], body)
-    check("a section without a list has an empty list of items", body["sections"][place("hero") - 1]["items"] == [])
+          body["sections"] == [as_served(section) for section in seed[REF]], body)
+    check("a section without a list has an empty list of items", body["sections"][place(HERO) - 1]["items"] == [])
     images = sorted({section["image"] for page in PAGES for section in served(page)["sections"] if section["image"]})
     check("every image a section names, on any page, is one the image route serves",
           bool(images) and all(anon.get(f"/api/odin/image?name={image}").status_code == 200 for image in images), images)
@@ -415,58 +427,58 @@ def main():
               and r.status_code == 404 and bool((r.get_json() or {}).get("message")), r.status_code)
 
     # Seeding a database that already has sections
-    check("running the seed again writes nothing", run_seed() == [] and rows() == seeded and served() == body)
+    check("running the seed again writes nothing", run_seed() == [] and rows() == seeded and served(REF) == body)
     check("a later seed file does not replace text that is saved",
-          run_seed(with_section("hero", title="Another Title", text="Another line.")) == [] and served() == body)
+          run_seed(with_section(HERO, text="Another line.")) == [] and served(REF) == body)
     # These checks give an image to a section the file has none for
-    later = with_section("pitch", image="product-headset.jpg", image_alt="The headset")
+    later = with_section(PITCH, image="product-headset.jpg", image_alt="The headset")
     written = run_seed(later)
-    pitch = served()["sections"][place("pitch") - 1]
+    pitch = served(REF)["sections"][place(PITCH) - 1]
     check("a part added to the file later is filled in, and the seed names what it filled",
-          written == ["home.pitch.image", "home.pitch.image_alt"] and pitch == as_served(later["home"][place("pitch") - 1]), f"{written} {pitch}")
+          written == [f"{REF}.{PITCH}.image", f"{REF}.{PITCH}.image_alt"] and pitch == as_served(later[REF][place(PITCH) - 1]), f"{written} {pitch}")
 
     # A description belongs to its own image
     with app.app_context():
-        saved("pitch").image_alt = None
+        saved(PITCH).image_alt = None
         db.session.commit()
-    other = with_section("pitch", image="eye-tracking.webp", image_alt="Two eyes opening")
+    other = with_section(PITCH, image="eye-tracking.webp", image_alt="Two eyes opening")
     written = run_seed(other)
-    pitch = served()["sections"][place("pitch") - 1]
+    pitch = served(REF)["sections"][place(PITCH) - 1]
     check("a saved image with no description is not given the description of another image",
           written == [] and pitch["image"] == "product-headset.jpg" and pitch["image_alt"] is None, f"{written} {pitch}")
     written = run_seed(later)
     check("a saved image with no description gets the one the file has for that image",
-          written == ["home.pitch.image_alt"] and served()["sections"][place("pitch") - 1]["image_alt"] == "The headset", written)
+          written == [f"{REF}.{PITCH}.image_alt"] and served(REF)["sections"][place(PITCH) - 1]["image_alt"] == "The headset", written)
     with app.app_context():
-        saved("pitch").image = saved("pitch").image_alt = None
+        saved(PITCH).image = saved(PITCH).image_alt = None
         db.session.commit()
 
     # Parts with nothing in them
     with app.app_context():
-        section = saved("statistics")
+        section = saved(STATS)
         section.items, section.title = None, "  "
         db.session.commit()
-    emptied = served()["sections"][place("statistics") - 1]
+    emptied = served(REF)["sections"][place(STATS) - 1]
     check("a saved part that is blank is served as null, and items that are null as an empty list",
           emptied["title"] is None and emptied["items"] == [], emptied)
     written = run_seed()
     check("the seed fills in items and blank text a saved section has none of",
-          written == ["home.statistics.title", "home.statistics.items"] and served() == body, written)
+          written == [f"{REF}.{STATS}.title", f"{REF}.{STATS}.items"] and served(REF) == body, written)
 
     # The file decides the order
     swapped = copy.deepcopy(seed)
-    swapped["home"][0], swapped["home"][1] = swapped["home"][1], swapped["home"][0]
+    swapped[REF][0], swapped[REF][1] = swapped[REF][1], swapped[REF][0]
     written = run_seed(swapped)
     check("sections that changed place in the file change place on the page, and the seed says so",
-          written == [f"home.{HOME_ORDER[1]}.position", f"home.{HOME_ORDER[0]}.position"]
+          written == [f"{REF}.{HOME_ORDER[1]}.position", f"{REF}.{HOME_ORDER[0]}.position"]
           and order() == [HOME_ORDER[1], HOME_ORDER[0], *HOME_ORDER[2:]], f"{written} {order()}")
     code, message = init_odin_site.seed_sections()
     check("init_odin_site.py puts them back in the file's order, and does not say nothing changed",
           code == 0 and order() == HOME_ORDER and "position" in message and "Nothing changed" not in message, message)
     extra = {"name": "extra", "title": "Added later"}
-    written = run_seed({"home": [seed["home"][0], extra, *seed["home"][1:]]})
+    written = run_seed({REF: [seed[REF][0], extra, *seed[REF][1:]]})
     check("a section added in the middle of the file later takes that place on the page",
-          written == ["home.extra", *[f"home.{name}.position" for name in HOME_ORDER[1:]]]
+          written == [f"{REF}.extra", *[f"{REF}.{name}.position" for name in HOME_ORDER[1:]]]
           and order() == [HOME_ORDER[0], "extra", *HOME_ORDER[1:]], f"{written} {order()}")
     written = run_seed()
     check("a section the file no longer has stays in the database and on the page",
@@ -474,18 +486,18 @@ def main():
     with app.app_context():
         OdinSection.query.filter_by(name="extra").delete()
         db.session.commit()
-    check("the checks above left the home page as the file has it", served() == body)
+    check(f"the checks above left the {REF} page as the file has it", served(REF) == body)
 
     check("a page added to the file later is saved beside the first, and each is served by its own name",
           run_seed({**seed, "press": [{"name": "notes", "title": "Press notes"}]}) == ["press.notes"]
           and served("press") == {"page": "press", "title": "press", "description": None,
                                     "sections": [as_served({"name": "notes", "title": "Press notes"})]}
-          and served() == body)
+          and served(REF) == body)
 
     for method in ("post", "put", "patch", "delete"):
         r = getattr(anon, method)(HOME, json={"name": "hero", "title": "x"})
         check(f"{method.upper()} is not allowed", r.status_code == 405, r.status_code)
-    check("a refused write changed nothing", served() == body)
+    check("a refused write changed nothing", served(REF) == body)
 
     # A guest may make only the requests its account type lists, and the public site is one of them
     for role in account_types.guest_roles() + ("User",):

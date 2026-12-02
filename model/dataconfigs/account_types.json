@@ -46,6 +46,8 @@
         "GET /api/odin/page",
         "GET /api/odin/pages",
         "GET /api/odin/site",
+        "GET /api/odin/assessments",
+        "POST /api/odin/assessments",
         "GET /login",
         "POST /api/authenticate",
         "POST /login",
