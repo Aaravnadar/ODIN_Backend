@@ -251,6 +251,15 @@ To change wording a database already holds, change it in the file and in the sav
 update). Bad data stops the seed with a message naming the file, the page and the section by its
 place on the page (`odin_pages.json: home section 2: item 1: text is required`).
 
+An Admin can also change a saved row from the website's admin page, which sends `PUT
+/api/odin/site`, `PUT /api/odin/page?name=<page>` or `PUT /api/odin/section?page=<page>&name=<section>`
+with only the fields that change. Each value passes the same check as the seed, and the section
+as it would be after the change is held to the seed's rules, so an edit cannot leave what the
+seed would refuse. Nothing of a refused edit is saved. Running the seed again keeps an Admin's
+text, because the seed only fills what is empty. An edit made this way is not in these files: to
+make it what a new database starts with, change the file too. `python
+scripts/verify/verify_odin_admin_edit.py` checks the edits and who may make them.
+
 `GET /api/odin/page?name=<page>` sends `{"page": ..., "title": ..., "description": ..., "sections": [...]}`. Each section has its
 `name`, every part in `FIELDS` (`null` for one it has nothing for) and its `items` (an empty list
 when it has none). The route is public and is in the guest account type's `allowed_requests`, like

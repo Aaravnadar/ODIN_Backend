@@ -496,7 +496,9 @@ def main():
 
     for method in ("post", "put", "patch", "delete"):
         r = getattr(anon, method)(HOME, json={"name": "hero", "title": "x"})
-        check(f"{method.upper()} is not allowed", r.status_code == 405, r.status_code)
+        # PUT is how an Admin edits content (verify_odin_admin_edit.py), so a visitor is asked to sign in
+        expected = 401 if method == "put" else 405
+        check(f"{method.upper()} from a visitor is refused ({expected})", r.status_code == expected, r.status_code)
     check("a refused write changed nothing", served(REF) == body)
 
     # A guest may make only the requests its account type lists, and the public site is one of them
