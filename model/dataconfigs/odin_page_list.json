@@ -42,6 +42,12 @@
     "menu": "Contact us"
   },
   {
+    "name": "details",
+    "title": "Details",
+    "description": "Read the full guide to ODIN’s headset, eye tracking, the browser demo, saved data and the student project.",
+    "menu": "Details"
+  },
+  {
     "name": "admin",
     "title": "Admin",
     "description": "Every account, its demo runs and how many people have signed up."
