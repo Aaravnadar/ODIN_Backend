@@ -104,6 +104,64 @@ class OdinSection(db.Model):
             filled.append('items')
         return filled
 
+    def checked_changes(self, body):
+        """(changes, errors) from an Admin's edit of this section: some of the keys in FIELDS and
+        items. Any of them can be cleared with null (items with null or an empty list). The section
+        as it would be after the change is held to the seed's rules: an image and its description
+        go together, a link needs an image, and something must be left to show. errors is None,
+        or {key: problem}."""
+        errors = {key: 'is not part of a section' for key in body if key not in FIELDS and key != 'items'}
+        changes = {}
+        for key, (kind, max_len) in FIELDS.items():
+            if key not in body:
+                continue
+            if body[key] is None:
+                changes[key] = None
+                continue
+            value, problem = checked_value(body[key], kind, max_len)
+            if problem:
+                errors[key] = problem
+            else:
+                changes[key] = value
+        if 'items' in body:
+            if body['items'] is None or body['items'] == []:
+                changes['items'] = []
+            else:
+                items, problem = _checked_items(body['items'])
+                if problem:
+                    errors['items'] = problem
+                else:
+                    changes['items'] = items
+        if not body:
+            errors['body'] = 'give at least one field to change'
+        if errors:
+            return None, errors
+        after = {key: changes.get(key, getattr(self, key)) for key in (*FIELDS, 'items')}
+        shown = {key: value for key, value in after.items() if key == 'items' or (value or '').strip()}
+        if ('image' in shown) != ('image_alt' in shown):
+            errors['image_alt' if 'image' in shown else 'image'] = 'an image and its description go together'
+        elif 'image_link' in shown and 'image' not in shown:
+            errors['image_link'] = 'needs an image, which is what a visitor follows it from'
+        if not (shown.get('title') or shown.get('text') or shown.get('image') or shown.get('items')):
+            errors['body'] = 'a section needs a title, text, an image or items'
+        return (None, errors) if errors else (changes, None)
+
+    def edit(self, changes):
+        """Saves an Admin's checked changes. Unlike the seed, this replaces saved text."""
+        for key, value in changes.items():
+            setattr(self, key, value)
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        return self
+
+    @staticmethod
+    def named(page, name):
+        """The section of this page with this name, or None."""
+        return OdinSection.query.filter_by(page=page, name=name).first()
+
     @staticmethod
     def for_page(page):
         """The page's sections in the order the page shows them. Empty for a page with none."""

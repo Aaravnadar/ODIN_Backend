@@ -113,6 +113,40 @@ class OdinSite(db.Model):
             values[key] = value
         return values, None
 
+    @staticmethod
+    def checked_changes(body):
+        """(changes, errors) from an Admin's edit: some of the keys in FIELDS, each with its new
+        value. Every key is required on the site, so none can be cleared. errors is None, or
+        {key: problem} for each key that cannot be saved."""
+        errors = {key: 'is not part of the site basics' for key in body if key not in FIELDS}
+        changes = {}
+        for key in body:
+            if key not in FIELDS:
+                continue
+            kind, max_len = FIELDS[key]
+            if body[key] is None:
+                errors[key] = 'is required'
+                continue
+            value, problem = checked_value(body[key], kind, max_len)
+            if problem:
+                errors[key] = problem
+            else:
+                changes[key] = value
+        if not body:
+            errors['body'] = 'give at least one field to change'
+        return (None, errors) if errors else (changes, None)
+
+    def edit(self, changes):
+        """Saves an Admin's checked changes. Unlike the seed, this replaces saved text."""
+        for key, value in changes.items():
+            setattr(self, key, value)
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        return self
+
 
 def initOdinSite(path=SEED_FILE):
     """Creates the site's row from odin_site.json if there is none yet. If there is one, fills in only

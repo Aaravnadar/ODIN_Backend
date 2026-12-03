@@ -94,6 +94,43 @@ class OdinPage(db.Model):
             pages.append(values)
         return pages, None
 
+    @staticmethod
+    def checked_changes(body):
+        """(changes, errors) from an Admin's edit of one page: some of the keys in FIELDS. A key
+        that is not required can be cleared with null, which takes a page out of the menu when it
+        is the menu words. errors is None, or {key: problem}."""
+        errors = {key: 'is not part of a page' for key in body if key not in FIELDS}
+        changes = {}
+        for key in body:
+            if key not in FIELDS:
+                continue
+            kind, max_len = FIELDS[key]
+            if body[key] is None:
+                if key in REQUIRED:
+                    errors[key] = 'is required'
+                else:
+                    changes[key] = None
+                continue
+            value, problem = checked_value(body[key], kind, max_len)
+            if problem:
+                errors[key] = problem
+            else:
+                changes[key] = value
+        if not body:
+            errors['body'] = 'give at least one field to change'
+        return (None, errors) if errors else (changes, None)
+
+    def edit(self, changes):
+        """Saves an Admin's checked changes. Unlike the seed, this replaces saved text."""
+        for key, value in changes.items():
+            setattr(self, key, value)
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        return self
+
 
 def _checked_page(page):
     """(values, problem) for one page of the seed: its name and every key in FIELDS."""

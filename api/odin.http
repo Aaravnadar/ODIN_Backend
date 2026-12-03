@@ -52,3 +52,24 @@ PUT {{baseUrl}}/api/odin/messages
 Content-Type: application/json
 
 {"id": 1, "status": "handled"}
+
+### Change some of the site basics (Admin only) - expect 200 and the site basics with the change.
+### Every field is required, so null or blank is refused with 400 and errors naming the field
+PUT {{baseUrl}}/api/odin/site
+Content-Type: application/json
+
+{"tagline": "Concussion assessment with eye tracking."}
+
+### Change a page's title, description or menu words (Admin only) - expect 200 and the page.
+### null clears the description or the menu words; a page without menu words is not in the menu
+PUT {{baseUrl}}/api/odin/page?name=about
+Content-Type: application/json
+
+{"title": "About"}
+
+### Change one section (Admin only) - expect 200 and the section. Send only the parts that change;
+### null clears a part. An image needs image_alt, and a section needs something left to show
+PUT {{baseUrl}}/api/odin/section?page=home&name=start
+Content-Type: application/json
+
+{"title": "Concussion care for every age"}
