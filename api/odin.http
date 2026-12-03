@@ -24,3 +24,31 @@ GET {{baseUrl}}/api/odin/image?name=logo-dark.svg
 ### Ask for an image that does not exist - expect 404 and a message
 GET {{baseUrl}}/api/odin/image?name=missing.png
 Accept: application/json
+
+### Send a message from the contact form, with no account - expect 201, a thank-you message and
+### the new message's id. One address can send 5 an hour; the next gets 429
+POST {{baseUrl}}/api/odin/contact
+Content-Type: application/json
+
+{"name": "Ada Lovelace", "email": "ada@example.com", "message": "How do I get a demo for our team?"}
+
+### Send a message with a bad email - expect 400, a message, and errors naming the email field
+POST {{baseUrl}}/api/odin/contact
+Content-Type: application/json
+
+{"name": "Ada Lovelace", "email": "ada.example.com", "message": "Hello"}
+
+### The rest need an Admin's login. Sign in first (the session cookie is kept for the requests below):
+### POST {{baseUrl}}/login with username and password from your local .env, or through the frontend.
+
+### Read every message, newest first - expect 200 with new_count, handled_count and messages.
+### Without a login 401; signed in but not an Admin 403
+GET {{baseUrl}}/api/odin/messages
+Accept: application/json
+
+### Mark message 1 handled - expect 200 and the message with status handled and handled_at.
+### Send "new" to mark it new again. An id no message has gives 404
+PUT {{baseUrl}}/api/odin/messages
+Content-Type: application/json
+
+{"id": 1, "status": "handled"}
