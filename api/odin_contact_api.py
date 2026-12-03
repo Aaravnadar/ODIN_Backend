@@ -28,7 +28,7 @@ class OdinContactAPI:
             ''' Saves one message from the contact form: name, email and message '''
             values, errors = checked_message(json_object())
             if errors:
-                return {'message': 'The message could not be sent. Check the highlighted fields.', 'errors': errors}, 400
+                return {'message': 'The message could not be sent. Check the notes beside the fields.', 'errors': errors}, 400
             # Counted only once the message is usable, so a visitor fixing a typo is not held back
             if not contact_allowed(_visitor_address()):
                 return {'message': 'Too many messages were sent from here. Try again in an hour, or call or email us.'}, 429, {'Retry-After': '3600'}
