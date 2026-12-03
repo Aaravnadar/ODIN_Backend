@@ -140,6 +140,31 @@ def main():
         r = client.get("/api/odin/site", headers={"Origin": site})
         got = r.headers.getlist("Access-Control-Allow-Origin")
         check(f"{site} is answered with the CORS header, once", got == [site], str(got))
+    # The contact form and the admin page send JSON with the visitor's login, so the browser asks
+    # first (a preflight) whether the site may send it, and then whether it may read the answer.
+    # The same goes for the frontend on a laptop, at http://localhost:4500.
+    for site in SITES + ["http://localhost:4500"]:
+        for method, path in (("POST", "/api/odin/contact"), ("PUT", "/api/odin/site"), ("PUT", "/api/odin/section"),
+                             ("PUT", "/api/odin/messages")):
+            r = client.options(path, headers={"Origin": site, "Access-Control-Request-Method": method,
+                                              "Access-Control-Request-Headers": "content-type, x-origin"})
+            allowed = {m.strip() for m in r.headers.get("Access-Control-Allow-Methods", "").split(",")}
+            headers = r.headers.get("Access-Control-Allow-Headers", "").lower()
+            check(f"{site} may send {method} {path} with its login",
+                  r.headers.getlist("Access-Control-Allow-Origin") == [site] and method in allowed
+                  and r.headers.get("Access-Control-Allow-Credentials") == "true"
+                  and "content-type" in headers and "x-origin" in headers,
+                  f"{r.status_code} {dict(r.headers)}")
+    # This script loads the app without its routes, so the answer itself is a 404 here; the CORS
+    # headers are the app's, on every answer, which is what the browser needs to read it
+    r = client.post("/api/odin/contact", json={}, headers={"Origin": SITES[0]})
+    check("the site may read the answer to a request sent with its login",
+          r.headers.getlist("Access-Control-Allow-Origin") == [SITES[0]]
+          and r.headers.get("Access-Control-Allow-Credentials") == "true", str(dict(r.headers)))
+    for stranger in ("https://odin.opencodingsociety.com.evil.example", "http://odin.opencodingsociety.com"):
+        r = client.options("/api/odin/contact", headers={"Origin": stranger, "Access-Control-Request-Method": "POST"})
+        check(f"{stranger} is not told it may send the contact form", r.headers.getlist("Access-Control-Allow-Origin") == [],
+              str(r.headers.getlist("Access-Control-Allow-Origin")))
     for stranger in ("https://odin.opencodingsociety.com.evil.example", "http://odin.opencodingsociety.com"):
         r = client.get("/api/odin/site", headers={"Origin": stranger})
         check(f"{stranger} gets no CORS header", r.headers.getlist("Access-Control-Allow-Origin") == [],
