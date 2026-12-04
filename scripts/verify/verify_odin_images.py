@@ -27,7 +27,10 @@ UNSAFE_SVG = re.compile(r"<(?:[\w-]+:)?script\b|\son\w+\s*=|<(?:[\w-]+:)?foreign
 # The files that name the site's images: the site basics (logos, icon) and the pages' sections
 CONTENT_FILES = [os.path.join(REPO, "model", "dataconfigs", name) for name in ("odin_site.json", "odin_pages.json")]
 # Images on no page that stay on purpose. Each one is explained in odin/images/README.md.
-KEPT_UNUSED = {"eye-tracking.webp"}
+KEPT_UNUSED = set()
+# Pictures that repeat without end on purpose. Their page shows a still one to a visitor who asked
+# for less motion; it has no pause button.
+LOOPS_ON_PURPOSE = {"eye-tracking-loop.webp"}
 _failures = []
 
 
@@ -120,11 +123,13 @@ def main():
     check("each file type is sent as the content type browsers expect", dict(IMAGE_TYPES) == CONTENT_TYPES, IMAGE_TYPES)
     heavy = [name for name in images if os.path.getsize(os.path.join(IMAGE_FOLDER, name)) > MAX_BYTES]
     check("every image is under 1 MB", not heavy, heavy)
-    endless = [name for name in images if name.endswith(".webp") and webp_loops(os.path.join(IMAGE_FOLDER, name)) == 0]
-    check("no WebP picture loops without end: a page gives a visitor no way to pause one", not endless, endless)
+    endless = [name for name in images if name.endswith(".webp") and webp_loops(os.path.join(IMAGE_FOLDER, name)) == 0
+               and name not in LOOPS_ON_PURPOSE]
+    check("no WebP picture loops without end, but for those kept on purpose", not endless, endless)
     # A GIF's loop count is not read here, so none is kept: a moving picture is saved as WebP
     check("no picture is a GIF, whose loop this script does not read", not [name for name in images if name.endswith(".gif")])
     check("the eye picture moves, and plays once", webp_loops(os.path.join(IMAGE_FOLDER, "eye-tracking.webp")) == 1)
+    check("the product page's copy of it repeats", webp_loops(os.path.join(IMAGE_FOLDER, "eye-tracking-loop.webp")) == 0)
     with open(os.path.join(IMAGE_FOLDER, "README.md"), encoding="utf-8") as fh:
         listed = sorted(re.findall(r"^\| `([^`]+)` \|", fh.read(), flags=re.M))
     check("the README's table lists exactly the images in the folder", listed == images, f"{listed} vs {images}")
@@ -134,8 +139,9 @@ def main():
     check("the content or the site basics names every image, so none is served unused", not unused, unused)
     check("every image kept unused on purpose is still in the folder", KEPT_UNUSED <= set(images),
           sorted(KEPT_UNUSED - set(images)))
-    check("no team photo is kept: ODIN's team asked not to be listed (issue 12)",
-          not [name for name in images if name.startswith("team-")])
+    # A person's photo is kept only while the about page names them: without their section it goes too
+    people = {name for name in images if name.startswith("team-")}
+    check("each team photo belongs to a person on the about page", people <= set(named), sorted(people - set(named)))
     for name in (n for n in images if n.endswith(".svg")):
         with open(os.path.join(IMAGE_FOLDER, name), encoding="utf-8") as fh:
             svg = fh.read()

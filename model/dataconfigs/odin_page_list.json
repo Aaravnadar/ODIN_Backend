@@ -6,6 +6,12 @@
     "menu": "Home"
   },
   {
+    "name": "product",
+    "title": "Product",
+    "description": "What ODIN wants to achieve, how the headset works, and a demo you can play.",
+    "menu": "Product"
+  },
+  {
     "name": "how_it_works",
     "title": "How it works",
     "description": "During an assessment, ODIN's eye-tracking software measures how the eyes move, and a machine-learning model evaluates those measurements.",
@@ -46,6 +52,11 @@
     "title": "Details",
     "description": "Read the full guide to ODIN’s headset, eye tracking, the browser demo, saved data and the student project.",
     "menu": "Details"
+  },
+  {
+    "name": "account",
+    "title": "Your account",
+    "description": "Your profile, your saved demo runs and your preferences."
   },
   {
     "name": "admin",

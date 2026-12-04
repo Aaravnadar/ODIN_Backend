@@ -28,7 +28,8 @@ HERO, STATS, PITCH = "how_it_works", "statistics", "pitch"
 # That page's sections, in the order the page shows them
 HOME_ORDER = ["how_it_works", "statistics", "measures", "steps", "features", "pitch"]
 # Every page the seed holds
-PAGES = ["home", "how_it_works", "eye_test", "records", "marketing", "about", "contact", "admin", "not_found"]
+PAGES = ["home", "product", "how_it_works", "details", "eye_test", "records", "marketing", "about", "contact",
+         "account", "admin", "not_found"]
 FILE = "odin_pages.json: "
 _failures = []
 

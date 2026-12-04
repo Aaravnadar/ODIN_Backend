@@ -5,8 +5,8 @@ keeps no copy: a page loads each one from `GET /api/odin/image?name=<file name>`
 This folder is outside `static/`, so that route is the only address they have.
 
 Each file comes from an image on <https://odin-diagnostics.com/>, used with ODIN's
-agreement. The two logos and the site icon are the original files. The other
-four are smaller copies, because the originals are between 1.5 and 4.4 MB each.
+agreement. The two logos and the site icon are the original files. The others
+are smaller copies. The team photos are cropped to a square around the face.
 
 | File | From the current site | Shows |
 | --- | --- | --- |
@@ -16,7 +16,12 @@ four are smaller copies, because the originals are between 1.5 and 4.4 MB each.
 | `hero-headset-lens.webp` | `/images/hero/vr_green.png` | A close view of a headset lens in green light. The original site puts it behind the opening text of its home page |
 | `product-headset.jpg` | `/images/capabilities/V3_ODIN2.jpg` | The ODIN headset |
 | `eye-tracking.webp` | `/images/eyetracking/EyeOpen.gif` | Two eyes opening. It plays once and rests on the open eyes |
+| `eye-tracking-loop.webp` | `/images/eyetracking/EyeOpen.gif` | The same two eyes opening, over and over, as the original does |
 | `partner-evonexus.png` | `/images/about/evo_nexus.png` | The EvoNexus logo in white, on a clear background |
+| `team-connor-heffler.webp` | `/images/about/connor_heffler_square.JPG` | Connor Heffler, Founder and CEO |
+| `team-marina-zellers.webp` | `/images/about/marina_zellers.jpeg` | Marina Zellers, Product Manager |
+| `team-connor-fourt.webp` | `/images/about/connor_fourt.jpeg` | Connor Fourt, Software Architect |
+| `team-michael-noon.webp` | `/images/about/michael_noon.jpeg` | Michael Noon, Lead Software Engineer |
 
 ## What was changed
 
@@ -42,11 +47,12 @@ Size and file type. The lens photo also has a thin line trimmed from its top and
   cover this site.
 - `logo-light.svg` is ODIN's own file, and its mark is black, so on a dark
   background only the name shows clearly. Ask ODIN for a version with a white mark.
-- There are no team photos. ODIN's team asked not to be listed on the site, so
-  their photos were taken out (issue 12).
-- `eye-tracking.webp` is on no page today: the how it works page shows the lens
-  photo in its place. It is kept on purpose, so a page can use it again, and the
-  check below names it as the one image allowed to sit unused.
+- `eye-tracking.webp` plays once, beside the sign-in form. `eye-tracking-loop.webp` is the same
+  file with its loop count set to no end, for the product page (Aarav's choice), which shows
+  the still one to a visitor who asked for less motion. It has no pause button.
+- The team photos were taken out when ODIN's team asked not to be listed (issue 12). They
+  are back because Aarav says the team has since agreed. Take a person's file, row and section out if they
+  ask again.
 - Two images on the current site are left out. `logo-2.svg` is a leftover logo
   from a website template, not ODIN's. `download (1).png` is a LinkedIn icon.
 

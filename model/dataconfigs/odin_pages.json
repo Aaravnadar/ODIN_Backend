@@ -12,6 +12,178 @@
       "title": "Eye-tracking demo",
       "text": "Three short tasks in your browser, about a minute in all. Sign in first and every run is saved to your records.",
       "action": "Start the demo"
+    },
+    {
+      "name": "welcome",
+      "title": "ODIN Diagnostics",
+      "text": "Eye tracking to help assess concussions at the point of care.",
+      "image": "hero-headset-lens.webp",
+      "image_alt": "Green light falls on one lens of a headset, seen up close from the side the wearer looks into."
+    },
+    {
+      "name": "eyes",
+      "image": "eye-tracking.webp",
+      "image_alt": "Two eyes, seen close up, opening."
+    }
+  ],
+  "product": [
+    {
+      "name": "opening",
+      "kicker": "The product",
+      "title": "A clearer look at concussion",
+      "text": "During an assessment, ODIN's eye-tracking software measures how the eyes move. A machine-learning model then evaluates those measurements.",
+      "image": "eye-tracking-loop.webp",
+      "image_alt": "Two eyes, seen close up, opening."
+    },
+    {
+      "name": "still",
+      "image": "eye-tracking.webp",
+      "image_alt": "Two eyes, seen close up, open."
+    },
+    {
+      "name": "goal",
+      "title": "What ODIN wants to achieve",
+      "text": "ODIN wants to improve concussion care to protect brain health.\n\nFinding a concussion early means treatment can start early, which helps prevent further damage after the injury. ODIN also aims to guide evidence-based treatment that reduces long-term effects.",
+      "image": "product-headset.jpg",
+      "image_alt": "The ODIN headset from the front: a white headset with the ODIN name and eye mark printed on its face."
+    },
+    {
+      "name": "steps",
+      "title": "An assessment, step by step",
+      "items": [
+        {
+          "title": "Put on the headset",
+          "text": "The wearer looks into the headset, which shows the targets and tracks both eyes."
+        },
+        {
+          "title": "Follow the targets",
+          "text": "The eye-tracking software records precise measurements of how the eyes move."
+        },
+        {
+          "title": "The model evaluates",
+          "text": "A machine-learning model evaluates the measurements."
+        },
+        {
+          "title": "Read and share",
+          "text": "A health care professional reads the results and can share them with parents and coaches."
+        }
+      ]
+    },
+    {
+      "name": "demo",
+      "kicker": "Try it yourself",
+      "title": "Eye-tracking demo",
+      "text": "This is a practice version of an eye-movement check that runs in your browser. Your mouse or finger stands in for your eyes, since a web page cannot track them. It is for learning what an assessment feels like, not for checking for a concussion."
+    },
+    {
+      "name": "warning",
+      "title": "Not a medical test",
+      "text": "The demo cannot tell you whether you have a concussion. If you have hit your head and have a headache, dizziness, confusion, blurred vision or any other symptom, stop playing and see a doctor or call emergency services."
+    },
+    {
+      "name": "tasks",
+      "title": "The three tasks",
+      "items": [
+        {
+          "title": "Follow",
+          "text": "A dot moves around the box for 15 seconds. Keep your pointer on it. This stands in for smooth pursuit."
+        },
+        {
+          "title": "Jump",
+          "text": "A target appears somewhere new 8 times. Move to it and click it as fast as you can. This stands in for saccades."
+        },
+        {
+          "title": "Hold",
+          "text": "Keep your pointer on the centre point for 8 seconds while a distraction moves nearby. This stands in for fixation."
+        }
+      ]
+    },
+    {
+      "name": "measures",
+      "title": "Why the eyes",
+      "text": "Much of the brain takes part in moving the eyes, so a concussion can show up in how they move. Researchers study eye movements like these. ODIN has not said publicly which ones its own assessment uses.",
+      "items": [
+        {
+          "title": "Smooth pursuit",
+          "text": "Following a moving object steadily, without falling behind or jumping ahead."
+        },
+        {
+          "title": "Saccades",
+          "text": "Quick jumps from one point to another. How fast and how accurately the eyes land."
+        },
+        {
+          "title": "Fixation",
+          "text": "Holding the eyes still on one point without drifting."
+        },
+        {
+          "title": "Pupil response",
+          "text": "How the pupils change size when the light changes."
+        }
+      ]
+    },
+    {
+      "name": "features",
+      "items": [
+        {
+          "title": "Portable",
+          "text": "Made to be used at the point of care."
+        },
+        {
+          "title": "Interpretable results",
+          "text": "Clear metrics that any health care professional can read."
+        },
+        {
+          "title": "Quick",
+          "text": "Results come back in real time."
+        },
+        {
+          "title": "Data sharing",
+          "text": "Results can be shared with other medical professionals, parents and coaches."
+        }
+      ],
+      "title": "What the headset is designed to offer"
+    },
+    {
+      "name": "statistics",
+      "title": "How common concussions are",
+      "text": "Sources: the CDC's estimate of 1.6 to 3.8 million sport and recreation related concussions a year in the US (Langlois, Rutland-Brown and Wald, Journal of Head Trauma Rehabilitation, 2006). A study of high school football players (McCrea and others, Clinical Journal of Sport Medicine, 2004).",
+      "items": [
+        {
+          "title": "Up to 3,800,000",
+          "text": "Sport and recreation related concussions in the US each year"
+        },
+        {
+          "title": "Over 50%",
+          "text": "Of concussions in high school football players went unreported"
+        }
+      ]
+    },
+    {
+      "name": "audience",
+      "title": "Who it is for",
+      "items": [
+        {
+          "title": "Athletic trainers",
+          "text": "The first person on the field after a hit. They need a quick, portable check they can trust on the sideline."
+        },
+        {
+          "title": "Team physicians and clinics",
+          "text": "Sports medicine doctors who want objective numbers to back up a return-to-play decision."
+        },
+        {
+          "title": "School and youth sports programs",
+          "text": "Athletic directors and league organisers who are responsible for many young athletes and limited budgets."
+        },
+        {
+          "title": "Parents and coaches",
+          "text": "Not the buyers, but the people who ask for better concussion care and who receive the shared results."
+        }
+      ]
+    },
+    {
+      "name": "pitch",
+      "title": "Concussion care for every age",
+      "text": "ODIN gives an objective, data-based concussion assessment. Medical professionals get clear results to base their decisions on. It is made for athletes at every level."
     }
   ],
   "how_it_works": [
@@ -466,6 +638,105 @@
       "image_alt": "Green light falls on one lens of a headset, seen up close from the side the wearer looks into."
     },
     {
+      "name": "company",
+      "title": "The company",
+      "items": [
+        {
+          "title": "Based in",
+          "text": "San Diego, California"
+        },
+        {
+          "title": "Program",
+          "text": "EvoNexus portfolio company"
+        },
+        {
+          "title": "The team",
+          "text": "Engineers, entrepreneurs and athletes"
+        },
+        {
+          "title": "The device",
+          "text": "A headset that is still an investigational product"
+        }
+      ]
+    },
+    {
+      "name": "team",
+      "title": "Meet the team",
+      "text": "Pick someone to see what they studied and what their job is."
+    },
+    {
+      "name": "team_connor_heffler",
+      "kicker": "Founder and CEO",
+      "title": "Connor Heffler",
+      "image": "team-connor-heffler.webp",
+      "image_alt": "Portrait of Connor Heffler.",
+      "image_link": "https://www.linkedin.com/in/connor-heffler/",
+      "items": [
+        {
+          "title": "Studied",
+          "text": "B.S. in Economics and Entrepreneurship"
+        },
+        {
+          "title": "What the job is",
+          "text": "A founder starts the company. A CEO sets its direction and answers for its big decisions."
+        }
+      ]
+    },
+    {
+      "name": "team_marina_zellers",
+      "kicker": "Product Manager",
+      "title": "Marina Zellers",
+      "image": "team-marina-zellers.webp",
+      "image_alt": "Portrait of Marina Zellers.",
+      "image_link": "https://www.linkedin.com/in/marina-zellers/",
+      "items": [
+        {
+          "title": "Studied",
+          "text": "M.S. in Biomedical Engineering"
+        },
+        {
+          "title": "What the job is",
+          "text": "A product manager works out what the people using a product need, and plans what gets built."
+        }
+      ]
+    },
+    {
+      "name": "team_connor_fourt",
+      "kicker": "Software Architect",
+      "title": "Connor Fourt",
+      "image": "team-connor-fourt.webp",
+      "image_alt": "Portrait of Connor Fourt.",
+      "image_link": "https://www.linkedin.com/in/connorfourt/",
+      "items": [
+        {
+          "title": "Studied",
+          "text": "B.S. in Biochemistry"
+        },
+        {
+          "title": "What the job is",
+          "text": "A software architect plans how the parts of the software fit together."
+        }
+      ]
+    },
+    {
+      "name": "team_michael_noon",
+      "kicker": "Lead Software Engineer",
+      "title": "Michael Noon",
+      "image": "team-michael-noon.webp",
+      "image_alt": "Portrait of Michael Noon.",
+      "image_link": "https://www.linkedin.com/in/michael-noon-081289252/",
+      "items": [
+        {
+          "title": "Studied",
+          "text": "M.S. in Biomedical Engineering and B.S. in Computer Engineering"
+        },
+        {
+          "title": "What the job is",
+          "text": "A lead software engineer writes software and guides the other engineers on it."
+        }
+      ]
+    },
+    {
       "name": "project",
       "title": "About this concept site",
       "text": "Students at Open Coding Society built this site as a concept for ODIN. It is not ODIN's official website.\n\nThe headset sends nothing to this site yet, so the eye-tracking demo runs in the browser instead and saves its results the same way headset results could be saved one day."
@@ -511,6 +782,12 @@
       "image": "partner-evonexus.png",
       "image_alt": "EvoNexus portfolio company",
       "image_link": "https://evonexus.org/"
+    }
+  ],
+  "account": [
+    {
+      "name": "intro",
+      "text": "Your details and every demo run you have saved."
     }
   ],
   "admin": [
