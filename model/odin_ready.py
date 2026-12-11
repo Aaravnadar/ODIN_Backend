@@ -23,9 +23,14 @@ def readyOdinUpdates():
     done = []
     try:
         tables = db.inspect(db.engine).get_table_names()
-        if OdinPage.__tablename__ not in tables or OdinSection.__tablename__ not in tables:
-            return done
-        for page, model in ADDED:
+    except Exception as error:
+        app.logger.warning("The added ODIN pages were not checked: %s", error.__class__.__name__)
+        return done
+    if OdinPage.__tablename__ not in tables or OdinSection.__tablename__ not in tables:
+        return done
+    for page, model in ADDED:
+        # Each page on its own, so a problem with one does not leave the next one out
+        try:
             if model.__tablename__ not in tables:
                 model.__table__.create(db.engine, checkfirst=True)
                 done.append(f'{page} table')
@@ -35,9 +40,9 @@ def readyOdinUpdates():
             if not OdinSection.for_page(page):
                 initOdinSections()
                 done.append(f'{page} sections')
-    except Exception as error:
-        # Several server workers start at once, so another one may have added the same thing
-        # first. That, or any other problem here, must not stop the server.
-        db.session.rollback()
-        app.logger.warning("An added ODIN page was not made ready: %s", error.__class__.__name__)
+        except Exception as error:
+            # Several server workers start at once, so another one may have added the same thing
+            # first. That, or any other problem here, must not stop the server.
+            db.session.rollback()
+            app.logger.warning("The ODIN %s page was not made ready: %s", page, error.__class__.__name__)
     return done

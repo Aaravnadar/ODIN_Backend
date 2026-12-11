@@ -1,10 +1,14 @@
 """ The links the ODIN website collected from a public page """
 # Written with the help of an AI tool (Claude Code).
+from sqlalchemy.exc import DataError, IntegrityError
+
 from __init__ import db
 from model.odin_seed import LINK, TEXT, checked_value
 
 TITLE_MAX = 300
 URL_MAX = 500
+# The most items the site shows. Older ones stay saved, so they are never collected twice.
+SHOWN_MAX = 50
 
 
 class OdinResource(db.Model):
@@ -28,13 +32,13 @@ class OdinResource(db.Model):
 
     @staticmethod
     def newest_first():
-        return OdinResource.query.order_by(OdinResource.id.desc()).all()
+        return OdinResource.query.order_by(OdinResource.id.desc()).limit(SHOWN_MAX).all()
 
 
 def save_unique_items(scraped_items):
     """Saves the items the database does not have yet and returns how many it added. An item is
     new when no saved item has its url. An item whose title or url would not fit, or whose url
-    is not a full https address, is skipped."""
+    is not a full https address, is skipped. So is one the database refuses."""
     added_count = 0
     for item in scraped_items:
         title, title_problem = checked_value(item.get('title'), TEXT, TITLE_MAX)
@@ -43,10 +47,14 @@ def save_unique_items(scraped_items):
             continue
         existing = OdinResource.query.filter_by(url=url).first()
         if not existing:
-            db.session.add(OdinResource(title=title, url=url))
-            # Sent to the database now, so the same url later in this list is found above
-            db.session.flush()
-            added_count += 1
+            # Each item is sent to the database on its own. One the database refuses, such as a
+            # url another sync saved a moment ago, is skipped and the others are still saved.
+            try:
+                with db.session.begin_nested():
+                    db.session.add(OdinResource(title=title, url=url))
+                added_count += 1
+            except (IntegrityError, DataError):
+                continue
     try:
         db.session.commit()
     except Exception:

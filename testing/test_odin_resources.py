@@ -77,5 +77,29 @@ class SaveUniqueItems(unittest.TestCase):
         self.assertEqual(save_unique_items(bad), 0)
 
 
+class SyncEndpoint(unittest.TestCase):
+    """The sync with the scraper swapped for a list written here, so no website is read."""
+
+    def setUp(self):
+        import main  # registers the site's routes on the app
+        import api.odin_resources_api as module
+        self.module = module
+        self.real_scraper = module.scrape_public_items
+        self.client = app.test_client()
+
+    def tearDown(self):
+        self.module.scrape_public_items = self.real_scraper
+
+    def test_only_an_admin_may_run_the_sync(self):
+        self.module.scrape_public_items = lambda *args, **kwargs: self.fail('the page was read')
+        self.assertEqual(self.client.post('/api/odin/resources/sync').status_code, 401)
+
+    def test_anyone_reads_the_saved_items_and_the_source(self):
+        answer = self.client.get('/api/odin/resources')
+        self.assertEqual(answer.status_code, 200)
+        self.assertEqual(answer.get_json()['source'], self.module.SOURCE)
+        self.assertIsInstance(answer.get_json()['resources'], list)
+
+
 if __name__ == '__main__':
     unittest.main()

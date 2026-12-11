@@ -10,6 +10,11 @@ from bs4 import BeautifulSoup
 # Says honestly who is asking, so the site's owner can tell what this is
 USER_AGENT = "ClassNonprofitScraper/1.0 (Educational Web Project)"
 
+# The most this reads from a page, and the longest it keeps reading, so a huge or very slow
+# answer cannot hold the server up
+MAX_BYTES = 2_000_000
+MAX_SECONDS = 6
+
 
 def _is_http_url(url):
     parsed = urlparse(url)
@@ -41,10 +46,25 @@ def parse_public_items(html, page_url, tag_name="h2", css_class=None):
 def scrape_public_items(page_url, tag_name="h2", css_class=None, delay_seconds=1):
     """Downloads one public page and returns its items. Raises a requests error when the page
     cannot be read. Pauses after the request so two syncs in a row do not hurry the site."""
-    response = requests.get(page_url, headers={"User-Agent": USER_AGENT}, timeout=10)
-    response.raise_for_status()
+    started = time.monotonic()
+    # Waits at most 3 seconds to connect and 5 for each piece of the answer
+    response = requests.get(page_url, headers={"User-Agent": USER_AGENT}, timeout=(3, 5), stream=True)
+    try:
+        response.raise_for_status()
+        # A redirect may only lead to an https page on the same site
+        landed, asked = urlparse(response.url), urlparse(page_url)
+        if landed.scheme != "https" or landed.hostname != asked.hostname:
+            raise requests.exceptions.RequestException("The page redirected to another site.")
+        body = b""
+        for chunk in response.iter_content(chunk_size=65536):
+            body += chunk
+            if len(body) > MAX_BYTES or time.monotonic() - started > MAX_SECONDS:
+                raise requests.exceptions.RequestException("The page was too large or too slow.")
+    finally:
+        response.close()
 
-    items = parse_public_items(response.text, page_url, tag_name, css_class)
+    html = body.decode(response.encoding or "utf-8", errors="replace")
+    items = parse_public_items(html, page_url, tag_name, css_class)
 
     if delay_seconds > 0:
         time.sleep(delay_seconds)
