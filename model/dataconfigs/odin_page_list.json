@@ -48,6 +48,12 @@
     "menu": "News"
   },
   {
+    "name": "vr_news",
+    "title": "VR news",
+    "description": "Recent virtual reality news headlines, each linked to the original article.",
+    "menu": "VR news"
+  },
+  {
     "name": "contact",
     "title": "Contact us",
     "description": "For questions about ODIN or the company, call or email us.",

@@ -794,6 +794,12 @@
       "text": "Events, press articles and news from ODIN Diagnostics."
     }
   ],
+  "vr_news": [
+    {
+      "name": "intro",
+      "text": "Recent virtual reality news headlines, each linked to the original article."
+    }
+  ],
   "contact": [
     {
       "name": "intro",

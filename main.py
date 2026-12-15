@@ -42,6 +42,7 @@ from api.odin_pilots_api import odin_pilots_api
 from api.odin_records_api import odin_records_api  # ODIN eye-tracking demo runs and sign-up counts
 from api.odin_contact_api import odin_contact_api  # ODIN contact form messages
 from api.odin_updates_api import odin_updates_api  # ODIN news and events items
+from api.odin_resources_api import odin_resources_api  # ODIN VR news links from the web scraper
 #from api.announcement import announcement_api ##temporary revert
 
 # database Initialization functions
@@ -68,6 +69,7 @@ from model.odin_site import initOdinSite
 from model.odin_record import initOdinRecords
 from model.odin_message import initOdinMessages
 from model.odin_update import initOdinUpdates
+from model.odin_resource import initOdinResources
 from model.odin_ready import readyOdinUpdates
 # from model.announcement import Announcement ##temporary revert
 
@@ -116,13 +118,14 @@ app.register_blueprint(odin_pilots_api)
 app.register_blueprint(odin_records_api)  # Register the ODIN demo runs and sign-up counts API
 app.register_blueprint(odin_contact_api)  # Register the ODIN contact form and its messages API
 app.register_blueprint(odin_updates_api)  # Register the ODIN news and events API
+app.register_blueprint(odin_resources_api)  # Register the ODIN VR news links API
 # app.register_blueprint(announcement_api) ##temporary revert
 
 # Jokes file initialization
 with app.app_context():
     initJokes()
 
-# ODIN news and events: a database that is already there gets the table and the page by itself
+# ODIN news and VR news: a database that is already there gets the tables and the pages by itself
 with app.app_context():
     readyOdinUpdates()
 
@@ -332,6 +335,7 @@ def generate_data():
     initOdinRecords()  # the sign-up and demo run tables
     initOdinMessages()  # the contact form messages table
     initOdinUpdates()  # the news and events table
+    initOdinResources()  # the collected VR news links table
 
 # Register the custom command group with the Flask application
 app.cli.add_command(custom_cli)
