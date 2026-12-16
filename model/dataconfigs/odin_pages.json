@@ -36,6 +36,16 @@
       "name": "eyes",
       "image": "eye-tracking.webp",
       "image_alt": "Two eyes, seen close up, opening."
+    },
+    {
+      "name": "proof",
+      "kicker": "Why it matters",
+      "title": "Over 50%",
+      "text": "Of concussions in high school football players went unreported.\n\nSource: McCrea and others, Clinical Journal of Sport Medicine, 2004."
+    },
+    {
+      "name": "partner",
+      "text": "An EvoNexus portfolio company"
     }
   ],
   "product": [
@@ -196,6 +206,56 @@
       "name": "pitch",
       "title": "Concussion care for every age",
       "text": "ODIN gives an objective, data-based concussion assessment. Medical professionals get clear results to base their decisions on. It is made for athletes at every level."
+    },
+    {
+      "name": "buyers",
+      "title": "Who it is for",
+      "text": "Schools, clinics and teams can ask to try ODIN with their own athletes.",
+      "action": "Request a trial",
+      "items": [
+        {
+          "title": "Athletic trainers",
+          "text": "The first person on the field after a hit. They need a quick, portable check they can trust on the sideline."
+        },
+        {
+          "title": "Team physicians and clinics",
+          "text": "Sports medicine doctors who want objective numbers to back up a return-to-play decision."
+        },
+        {
+          "title": "School and youth sports programs",
+          "text": "Athletic directors and league organisers who are responsible for many young athletes and limited budgets."
+        }
+      ]
+    },
+    {
+      "name": "families",
+      "title": "Parents and coaches",
+      "text": "Not the buyers, but the people who ask for better concussion care and who receive the shared results.",
+      "action": "See how an assessment works"
+    },
+    {
+      "name": "timeline",
+      "kicker": "Today: clinical testing, for research use only",
+      "title": "Where ODIN is now",
+      "text": "A new medical device goes through these stages before it can be used in care. ODIN has not shared dates for the next ones.",
+      "items": [
+        {
+          "title": "Research and design",
+          "text": "Building the headset and the model that evaluates how the eyes move."
+        },
+        {
+          "title": "Clinical testing",
+          "text": "Testing the headset with people, for research use only. ODIN is at this stage now."
+        },
+        {
+          "title": "FDA review",
+          "text": "The FDA reviews the evidence. A device has to be cleared or approved before it is used to help diagnose."
+        },
+        {
+          "title": "Use in care",
+          "text": "Health care professionals use it at the point of care."
+        }
+      ]
     }
   ],
   "how_it_works": [
@@ -648,6 +708,10 @@
       "text": "ODIN Diagnostics is a team of engineers, entrepreneurs and athletes working on concussion care.\n\nOur mission is to improve concussion care to protect brain health. Finding a concussion early means treatment can start early, which helps prevent further damage after the injury.\n\nWe also aim to guide evidence-based treatment that reduces long-term effects.",
       "image": "hero-headset-lens.webp",
       "image_alt": "Green light falls on one lens of a headset, seen up close from the side the wearer looks into."
+    },
+    {
+      "name": "intro",
+      "text": "ODIN Diagnostics is a team of engineers, entrepreneurs and athletes working on concussion care."
     },
     {
       "name": "company",
