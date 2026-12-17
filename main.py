@@ -43,6 +43,7 @@ from api.odin_records_api import odin_records_api  # ODIN eye-tracking demo runs
 from api.odin_contact_api import odin_contact_api  # ODIN contact form messages
 from api.odin_updates_api import odin_updates_api  # ODIN news and events items
 from api.odin_resources_api import odin_resources_api  # ODIN VR news links from the web scraper
+from api.odin_chat_api import odin_chat_api  # ODIN chat answers and page feedback
 #from api.announcement import announcement_api ##temporary revert
 
 # database Initialization functions
@@ -70,6 +71,7 @@ from model.odin_record import initOdinRecords
 from model.odin_message import initOdinMessages
 from model.odin_update import initOdinUpdates
 from model.odin_resource import initOdinResources
+from model.odin_feedback import initOdinFeedback
 from model.odin_ready import readyOdinUpdates
 # from model.announcement import Announcement ##temporary revert
 
@@ -119,6 +121,7 @@ app.register_blueprint(odin_records_api)  # Register the ODIN demo runs and sign
 app.register_blueprint(odin_contact_api)  # Register the ODIN contact form and its messages API
 app.register_blueprint(odin_updates_api)  # Register the ODIN news and events API
 app.register_blueprint(odin_resources_api)  # Register the ODIN VR news links API
+app.register_blueprint(odin_chat_api)  # Register the ODIN chat and page feedback API
 # app.register_blueprint(announcement_api) ##temporary revert
 
 # Jokes file initialization
@@ -336,6 +339,7 @@ def generate_data():
     initOdinMessages()  # the contact form messages table
     initOdinUpdates()  # the news and events table
     initOdinResources()  # the collected VR news links table
+    initOdinFeedback()  # the chat's page feedback table
 
 # Register the custom command group with the Flask application
 app.cli.add_command(custom_cli)

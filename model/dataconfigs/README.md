@@ -12,6 +12,7 @@ something, or what a form offers, reads these files; it does not name a role, a 
 | `odin_site.json` | The basics of the ODIN Diagnostics website: the company name, its tagline, its contact details, its logos and the footer's links and copyright line | `model/odin_site.py` | `GET /api/odin/site` (from the saved row) |
 | `odin_page_list.json` | The pages of the ODIN Diagnostics website in menu order: each page's title, description and menu words | `model/odin_page.py` | `GET /api/odin/pages` and `GET /api/odin/page?name=<page>` (from the saved rows) |
 | `odin_pages.json` | The sections of each page of the ODIN Diagnostics website, in the order the page shows them | `model/odin_section.py` | `GET /api/odin/page?name=<page>` (from the saved rows) |
+| `odin_chat.json` | The ODIN website chat's greeting, its suggested questions, the reply for a question it cannot answer, and its answers about ODIN, each with the keywords that pick it and the page that says more | `model/odin_chat.py` | `GET /api/odin/chat` (greeting and suggestions) and `POST /api/odin/chat` (one answer) |
 
 Each file is added to this folder in the change that makes its values data. Data files that are not
 here yet: `model/presence_schedules.json`, the starter bell schedules for the presence system.
@@ -305,3 +306,20 @@ never ends up with nothing to choose.
 Still in code, and candidates to move here: the default role `"User"` in the model and the restore code,
 `User.is_teacher()`, the seeded accounts' roles, the password rule (it must stay in step with Spring's),
 the starter sections (CSP, CSSE, CSA), and the allowed origins for cross-origin requests.
+
+## odin_chat.json
+
+The answers the chat in the corner of every ODIN page gives. `find_answer` in `model/odin_chat.py`
+splits a question into words, leaves out common words such as "is" and "the", and picks the answer
+whose `keywords` match the most of them. On a tie the answer earlier in the list wins, so the order
+matters: `fda` and `how` come before `injury`, so "Can ODIN detect concussions?" is answered about
+the device, while "Do I have a concussion?" gets the `injury` answer. No match sends `fallback`.
+
+| Key | Meaning |
+|---|---|
+| `greeting` | The first line the chat shows. |
+| `fallback` | The reply when no answer matches: it says the chat only answers questions about ODIN. |
+| `suggestions` | Questions the chat offers to tap. Each one must pick an answer: `verify_odin_chat` checks. |
+| `answers` | The list of answers. Each has a `name`, its `keywords` (lowercase words, never a common word), its `text` and, if it has one, the `page` that says more. `{phone}`, `{email}` and `{address}` in a text are filled from the site basics. |
+
+Check a change with `python scripts/verify/verify_odin_chat.py`. A change needs a restart.
