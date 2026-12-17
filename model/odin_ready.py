@@ -9,14 +9,18 @@ from __init__ import app, db
 from model.odin_page import OdinPage, initOdinPages
 from model.odin_resource import OdinResource
 from model.odin_section import OdinSection, initOdinSections
+from model.odin_feedback import OdinFeedback
 from model.odin_update import OdinUpdate
 
 # Each page added this way, with the table its items are kept in
 ADDED = (('news', OdinUpdate), ('vr_news', OdinResource))
 
+# Each table added for a part of every page (the chat's feedback), which has no page of its own
+TABLES = (OdinFeedback,)
+
 
 def readyOdinUpdates():
-    """Adds each table and page in ADDED when the database has the ODIN pages but not these.
+    """Adds each table and page in ADDED, and each table in TABLES, when the database has the ODIN pages but not these.
     Returns what it did, as a list of words. A database with no ODIN pages table is left alone:
     scripts/db_init.py builds that one whole. Nothing saved is replaced. A problem is logged and
     the server still starts, so the rest of the site keeps working."""
@@ -45,4 +49,12 @@ def readyOdinUpdates():
             # first. That, or any other problem here, must not stop the server.
             db.session.rollback()
             app.logger.warning("The ODIN %s page was not made ready: %s", page, error.__class__.__name__)
+    for model in TABLES:
+        try:
+            if model.__tablename__ not in tables:
+                model.__table__.create(db.engine, checkfirst=True)
+                done.append(f'{model.__tablename__} table')
+        except Exception as error:
+            db.session.rollback()
+            app.logger.warning("The ODIN %s table was not made ready: %s", model.__tablename__, error.__class__.__name__)
     return done
