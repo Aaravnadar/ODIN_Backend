@@ -4,7 +4,8 @@ from api.authorize import token_required
 from api.request_body import json_object
 from __init__ import db
 from model import account_types
-from model.odin_message import STATUSES, OdinMessage, checked_message, contact_allowed
+from model.odin_message import STATUSES, OdinMessage, checked_message, checked_pilot, contact_allowed
+from model.odin_pilot import OdinPilot
 
 odin_contact_api = Blueprint('odin_contact_api', __name__, url_prefix='/api/odin')
 api = Api(odin_contact_api)
@@ -25,14 +26,36 @@ class OdinContactAPI:
 
     class _Contact(Resource):
         def post(self):
-            ''' Saves one message from the contact form: name, email and message '''
-            values, errors = checked_message(json_object())
+            ''' Saves one message from the contact form: name, email, message and an optional topic.
+            A pilot request (topic pilot) also gives the organization and, if the visitor says,
+            the kind of organization, about how many athletes and when the season starts, and
+            makes a request in the admin page's Pilot requests too. '''
+            body = dict(json_object())
+            pilot_keys = {'organization', 'kind', 'athletes', 'season'}
+            pilot_body = {key: body.pop(key) for key in list(body) if key in pilot_keys}
+            values, errors = checked_message(body)
+            details = None
+            if body.get('topic') == 'pilot':
+                details, pilot_errors = checked_pilot(pilot_body)
+                if pilot_errors:
+                    errors = {**(errors or {}), **pilot_errors}
+            elif pilot_body:
+                errors = {**(errors or {}), next(iter(sorted(pilot_body))): 'is only for a pilot request'}
             if errors:
                 return {'message': 'The message could not be sent. Check the notes beside the fields.', 'errors': errors}, 400
             # Counted only once the message is usable, so a visitor fixing a typo is not held back
             if not contact_allowed(_visitor_address()):
                 return {'message': 'Too many messages were sent from here. Try again in an hour, or call or email us.'}, 429, {'Retry-After': '3600'}
-            return {'message': 'Thank you. Your message was sent.', 'id': OdinMessage.save(values).id}, 201
+            message = OdinMessage.save(values)
+            if details is not None:
+                pilot = OdinPilot(name=values['name'], email=values['email'], message=values['message'], **details)
+                db.session.add(pilot)
+                try:
+                    db.session.commit()
+                except Exception:
+                    db.session.rollback()
+                    raise
+            return {'message': 'Thank you. Your message was sent.', 'id': message.id}, 201
 
     class _Messages(Resource):
         @token_required(account_types.admin_role())

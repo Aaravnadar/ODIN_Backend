@@ -18,6 +18,19 @@ FIELDS = {
 # A message is new until an Admin marks it handled. An Admin can mark it new again.
 STATUSES = ('new', 'handled')
 
+# What a message is about, picked on the form: a pilot or trial, a school or team visit, the press,
+# or something else. Optional, so a message from an older form, or one saved before topics, has none.
+TOPICS = ('pilot', 'visit', 'press', 'other')
+
+# The details a pilot request adds. JSON key: (what it holds, max length). The organization is
+# required for a pilot; the rest are optional.
+KINDS = ('school', 'college', 'club', 'clinic', 'other')
+PILOT_FIELDS = {
+    'organization': (TEXT, 120),
+    'season': (TEXT, 60),       # when the season starts, in the visitor's words
+}
+MAX_ATHLETES = 100000
+
 # One address, no spaces, an @ and a dot after it. The mail itself is never sent from here, so this
 # only catches a typo; an Admin who answers still reads the address.
 EMAIL_PATTERN = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
@@ -66,10 +79,15 @@ def checked_message(body):
     if not isinstance(body, dict):
         return None, {'body': 'must be a JSON object'}
     errors = {}
-    unknown = sorted(set(body) - set(FIELDS))
+    unknown = sorted(set(body) - set(FIELDS) - {'topic'})
     if unknown:
         errors[unknown[0]] = 'is not part of a message'
     values = {}
+    topic = body.get('topic')
+    if topic is not None and topic not in TOPICS:
+        errors['topic'] = f"must be one of {', '.join(TOPICS)}"
+    elif topic is not None:
+        values['topic'] = topic
     for key, (kind, max_len) in FIELDS.items():
         if body.get(key) is None:
             errors[key] = 'is required'
@@ -82,6 +100,35 @@ def checked_message(body):
     if 'email' in values and not EMAIL_PATTERN.fullmatch(values['email']):
         errors['email'] = 'must be an email address, such as name@example.com'
     return (None, errors) if errors else (values, None)
+
+
+def checked_pilot(body):
+    """(details, errors) for the parts a pilot request adds to a message: the organization
+    (required), the kind of organization, about how many athletes and when the season starts.
+    body is the whole request. errors is None, or {key: problem}."""
+    errors, details = {}, {}
+    for key, (kind, max_len) in PILOT_FIELDS.items():
+        if body.get(key) in (None, ''):
+            if key == 'organization':
+                errors[key] = 'is required for a pilot request'
+            continue
+        value, problem = checked_value(body[key], kind, max_len)
+        if problem:
+            errors[key] = problem
+        else:
+            details[key] = value
+    if body.get('kind') not in (None, ''):
+        if body['kind'] in KINDS:
+            details['kind'] = body['kind']
+        else:
+            errors['kind'] = f"must be one of {', '.join(KINDS)}"
+    athletes = body.get('athletes')
+    if athletes not in (None, ''):
+        if isinstance(athletes, bool) or not isinstance(athletes, int) or not 1 <= athletes <= MAX_ATHLETES:
+            errors['athletes'] = f'must be a whole number from 1 to {MAX_ATHLETES}'
+        else:
+            details['athletes'] = athletes
+    return (None, errors) if errors else (details, None)
 
 
 class OdinMessage(db.Model):
@@ -101,10 +148,13 @@ class OdinMessage(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
     status = db.Column(db.String(20), nullable=False, default='new')
     handled_at = db.Column(db.DateTime, nullable=True)
+    # One of TOPICS, or None for a message without one. scripts/db_upgrade.py adds it to an older database.
+    topic = db.Column(db.String(20), nullable=True)
 
     def __init__(self, values):
         for key in FIELDS:
             setattr(self, key, values[key])
+        self.topic = values.get('topic')
         self.status = 'new'
 
     def __repr__(self):
@@ -112,7 +162,7 @@ class OdinMessage(db.Model):
 
     def read(self):
         return {'id': self.id, 'name': self.name, 'email': self.email, 'message': self.message,
-                'created_at': self.created_at.isoformat() + 'Z', 'status': self.status,
+                'topic': self.topic, 'created_at': self.created_at.isoformat() + 'Z', 'status': self.status,
                 'handled_at': self.handled_at.isoformat() + 'Z' if self.handled_at else None}
 
     @staticmethod
