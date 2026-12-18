@@ -39,6 +39,7 @@ from api.rfid_api import rfid_api
 from api.presence_api import presence_api
 from api.odin_api import odin_api  # ODIN Diagnostics website content
 from api.odin_pilots_api import odin_pilots_api
+from api.odin_teams_api import odin_teams_api
 from api.odin_records_api import odin_records_api  # ODIN eye-tracking demo runs and sign-up counts
 from api.odin_contact_api import odin_contact_api  # ODIN contact form messages
 from api.odin_updates_api import odin_updates_api  # ODIN news and events items
@@ -117,6 +118,7 @@ app.register_blueprint(rfid_api)  # Register the RFID attendance API
 app.register_blueprint(presence_api)  # Register the generic presence event API
 app.register_blueprint(odin_api)  # Register the ODIN Diagnostics website content API
 app.register_blueprint(odin_pilots_api)
+app.register_blueprint(odin_teams_api)
 app.register_blueprint(odin_records_api)  # Register the ODIN demo runs and sign-up counts API
 app.register_blueprint(odin_contact_api)  # Register the ODIN contact form and its messages API
 app.register_blueprint(odin_updates_api)  # Register the ODIN news and events API
