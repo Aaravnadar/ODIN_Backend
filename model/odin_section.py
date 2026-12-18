@@ -7,6 +7,8 @@ from model.odin_seed import IMAGE, LINK, NAME_MAX, NAME_RULE, TEXT, checked_valu
 # The sections each page of the website starts with. They are data, so the wording a new database
 # gets never comes from code.
 SEED_FILE = os.path.join(os.path.dirname(__file__), "dataconfigs", "odin_pages.json")
+# The old seed's words for sections and lists it no longer gives (see the file's _about)
+RETIRED_FILE = os.path.join(os.path.dirname(__file__), "dataconfigs", "odin_retired.json")
 
 # The parts a section can have, all optional. JSON key (also the column name): (what it holds, max length)
 FIELDS = {
@@ -247,15 +249,41 @@ def _checked_items(items):
     return checked, None
 
 
-def initOdinSections(path=SEED_FILE):
-    """Seeds the sections in odin_pages.json. Adds the ones the database does not have, fills the
-    parts a saved section has nothing for, and puts each page in the file's order. Saved text is
-    never replaced. All of it is saved, or none. Returns what it wrote: page.section for a new
-    section, and page.section.part for a filled part or a changed position."""
+def retire_old_seed(pages, retired):
+    """Takes out what an older seed wrote and the seed no longer gives, but only where it is still
+    the old seed's text word for word: a section in retired['remove'] is deleted, and a section in
+    retired['replace_items'] gets the seed's new list. A section an Admin edited is left as it is.
+    pages is the checked seed. The caller commits. Returns what it changed, as page.section (removed)
+    or page.section.items (replaced)."""
+    changed = []
+    for entry in retired.get('remove', []):
+        section = OdinSection.named(entry['page'], entry['name'])
+        # Only a list was ever seeded for it, so a saved title or text means someone wrote one
+        if section is not None and section.items == entry['items'] and len(section.missing()) == len(FIELDS):
+            db.session.delete(section)
+            changed.append(f"{entry['page']}.{entry['name']}")
+    for entry in retired.get('replace_items', []):
+        section = OdinSection.named(entry['page'], entry['name'])
+        new = next((values['items'] for values in pages.get(entry['page'], []) if values['name'] == entry['name']), None)
+        if section is not None and new is not None and section.items == entry['items']:
+            section.items = new
+            changed.append(f"{entry['page']}.{entry['name']}.items")
+    return changed
+
+
+def initOdinSections(path=SEED_FILE, retired_path=RETIRED_FILE):
+    """Seeds the sections in odin_pages.json. First takes out what an older seed wrote and this one
+    no longer gives, where nobody has changed it (retire_old_seed). Then adds the sections the
+    database does not have, fills the parts a saved section has nothing for, and puts each page in
+    the file's order. Saved text is never replaced. All of it is saved, or none. Returns what it
+    wrote: page.section for a new or removed section, and page.section.part for a filled part, a
+    replaced list or a changed position."""
     pages, error = OdinSection.validate(load_seed(path))
     if error:
         raise ValueError(f"{os.path.basename(path)}: {error}")
-    written = []
+    written = retire_old_seed(pages, load_seed(retired_path)) if os.path.exists(retired_path) else []
+    # The removed sections are gone before the new ones take their names and places
+    db.session.flush()
     for page, sections in pages.items():
         saved = {section.name: section for section in OdinSection.for_page(page)}
         for position, values in enumerate(sections):

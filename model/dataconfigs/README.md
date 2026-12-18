@@ -12,6 +12,7 @@ something, or what a form offers, reads these files; it does not name a role, a 
 | `odin_site.json` | The basics of the ODIN Diagnostics website: the company name, its tagline, its contact details, its logos and the footer's links and copyright line | `model/odin_site.py` | `GET /api/odin/site` (from the saved row) |
 | `odin_page_list.json` | The pages of the ODIN Diagnostics website in menu order: each page's title, description and menu words | `model/odin_page.py` | `GET /api/odin/pages` and `GET /api/odin/page?name=<page>` (from the saved rows) |
 | `odin_pages.json` | The sections of each page of the ODIN Diagnostics website, in the order the page shows them | `model/odin_section.py` | `GET /api/odin/page?name=<page>` (from the saved rows) |
+| `odin_retired.json` | Sections and lists an older `odin_pages.json` gave and the current one does not, word for word, so the seed can take them out of a database that still holds them unchanged | `model/odin_section.py` | not sent |
 | `odin_chat.json` | The ODIN website chat's greeting, its suggested questions, the reply for a question it cannot answer, and its answers about ODIN, each with the keywords that pick it and the page that says more | `model/odin_chat.py` | `GET /api/odin/chat` (greeting and suggestions) and `POST /api/odin/chat` (one answer) |
 
 Each file is added to this folder in the change that makes its values data. Data files that are not
@@ -249,7 +250,14 @@ that up to date:
    notice is never missing from the site.
 
 To change wording a database already holds, change it in the file and in the saved row (a database
-update). Bad data stops the seed with a message naming the file, the page and the section by its
+update).
+
+When the seed stops giving a section, or gives a list new words, the old words can go in
+`odin_retired.json` instead. `remove` lists sections to take out and `replace_items` lists whose
+list takes the seed's new one, each with the old `items` word for word. The seed changes a saved
+section only while it still holds exactly those words (and, for one to remove, no title or text),
+so anything an Admin edited is kept. The details page's one long `guide` section (now its
+grouped sections) and the marketing funnel's numbered steps are retired this way. Bad data stops the seed with a message naming the file, the page and the section by its
 place on the page (`odin_pages.json: home section 2: item 1: text is required`).
 
 An Admin can also change a saved row from the website's admin page, which sends `PUT
