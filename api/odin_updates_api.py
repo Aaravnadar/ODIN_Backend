@@ -3,14 +3,14 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from flask import Blueprint, request
+from flask import Blueprint, g, request
 from flask_restful import Api, Resource
 
 from __init__ import db
 from api.authorize import token_required
 from api.request_body import json_object
 from model import account_types
-from model.odin_update import KINDS, OdinUpdate, checked_update, pick_updates
+from model.odin_update import KINDS, OdinRsvp, OdinUpdate, checked_update, pick_updates
 
 odin_updates_api = Blueprint('odin_updates_api', __name__, url_prefix='/api/odin')
 api = Api(odin_updates_api)
@@ -57,5 +57,49 @@ class OdinUpdatesAPI:
             item.remove()
             return {'message': 'The item was removed.', 'id': update_id}
 
+    class _Rsvps(Resource):
+        def get(self):
+            ''' How many accounts are going to each event: {"counts": {"3": 2}} '''
+            return {'counts': {str(update_id): count for update_id, count in OdinRsvp.counts().items()}}
+
+    class _MyRsvps(Resource):
+        @token_required()
+        def get(self):
+            ''' The events the signed-in account is going to: {"going": [3]} '''
+            return {'going': OdinRsvp.going(g.current_user.id)}
+
+    class _Rsvp(Resource):
+        @staticmethod
+        def _upcoming_event(update_id):
+            """(event, problem): the event if an account can say it is going, else the answer to give."""
+            item = db.session.get(OdinUpdate, update_id)
+            if item is None:
+                return None, ({'message': 'No item has that number.'}, 404)
+            if item.kind != 'event':
+                return None, ({'message': 'Only an event can be gone to.'}, 400)
+            if item.day < _today():
+                return None, ({'message': 'That event is over.'}, 400)
+            return item, None
+
+        @token_required()
+        def put(self, update_id):
+            ''' The signed-in account is going to this upcoming event '''
+            item, problem = self._upcoming_event(update_id)
+            if problem:
+                return problem
+            OdinRsvp.add(item.id, g.current_user.id)
+            return {'id': item.id, 'going': True, 'count': OdinRsvp.count(item.id)}
+
+        @token_required()
+        def delete(self, update_id):
+            ''' The signed-in account is no longer going. Works for a past event too, so nothing is stuck. '''
+            if db.session.get(OdinUpdate, update_id) is None:
+                return {'message': 'No item has that number.'}, 404
+            OdinRsvp.remove_for(update_id, g.current_user.id)
+            return {'id': update_id, 'going': False, 'count': OdinRsvp.count(update_id)}
+
     api.add_resource(_Updates, '/updates')
+    api.add_resource(_Rsvps, '/rsvps')
+    api.add_resource(_MyRsvps, '/rsvps/mine')
+    api.add_resource(_Rsvp, '/rsvps/<int:update_id>')
     api.add_resource(_Update, '/updates/<int:update_id>')

@@ -1,7 +1,7 @@
 """ News and events items an Admin posts on the ODIN website """
 # Written with the help of an AI tool (Claude Code).
 import re
-from datetime import date
+from datetime import date, datetime
 
 from __init__ import db
 from model.odin_seed import LINK, TEXT, checked_value
@@ -126,6 +126,8 @@ class OdinUpdate(db.Model):
         return item
 
     def remove(self):
+        # Its RSVPs go with it
+        OdinRsvp.query.filter_by(update_id=self.id).delete()
         db.session.delete(self)
         try:
             db.session.commit()
@@ -134,7 +136,57 @@ class OdinUpdate(db.Model):
             raise
 
 
+class OdinRsvp(db.Model):
+    """
+    OdinRsvp Model
+
+    One account saying it is going to one event on the News and events page. An account says so
+    once an event at most, and can take it back.
+    """
+    __tablename__ = 'odin_rsvp'
+    __table_args__ = (db.UniqueConstraint('update_id', 'user_id', name='odin_rsvp_once'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    update_id = db.Column(db.Integer, db.ForeignKey('odin_update.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    @staticmethod
+    def counts():
+        """{event id: how many are going}, for every event someone is going to."""
+        rows = db.session.query(OdinRsvp.update_id, db.func.count(OdinRsvp.id)).group_by(OdinRsvp.update_id).all()
+        return {update_id: count for update_id, count in rows}
+
+    @staticmethod
+    def count(update_id):
+        return OdinRsvp.query.filter_by(update_id=update_id).count()
+
+    @staticmethod
+    def going(user_id):
+        """The ids of the events this account is going to."""
+        return sorted(row.update_id for row in OdinRsvp.query.filter_by(user_id=user_id).all())
+
+    @staticmethod
+    def add(update_id, user_id):
+        if OdinRsvp.query.filter_by(update_id=update_id, user_id=user_id).first() is None:
+            db.session.add(OdinRsvp(update_id=update_id, user_id=user_id))
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                raise
+
+    @staticmethod
+    def remove_for(update_id, user_id):
+        OdinRsvp.query.filter_by(update_id=update_id, user_id=user_id).delete()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+
+
 def initOdinUpdates():
-    """Makes the table if the database does not have it yet, for generate_data. An existing
+    """Makes the tables if the database does not have them yet, for generate_data. An existing
     database gets it from scripts/db_upgrade.py. No item is seeded: the real ones come from ODIN."""
     db.create_all()
