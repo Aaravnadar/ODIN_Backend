@@ -149,6 +149,8 @@ class OdinAssessment(db.Model):
         db.session.flush()
         kept = OdinAssessment.query.filter_by(user_id=user_id).order_by(OdinAssessment.taken_at.desc(), OdinAssessment.id.desc())
         for old in kept.offset(MAX_RUNS_PER_ACCOUNT).all():
+            # A baseline goes with its run, so the account is never left pointing at a run it no longer has
+            OdinBaseline.query.filter_by(assessment_id=old.id).delete()
             db.session.delete(old)
         try:
             db.session.commit()
@@ -163,8 +165,59 @@ class OdinAssessment(db.Model):
         return OdinAssessment.query.filter_by(user_id=user_id).order_by(OdinAssessment.taken_at.desc(), OdinAssessment.id.desc()).all()
 
 
+class OdinBaseline(db.Model):
+    """
+    OdinBaseline Model
+
+    The one saved run an account compares its other runs with, the way a concussion check compares
+    an athlete with their own healthy baseline. One row an account at most; an account with none has
+    no row. Its own table, so the shared users table is unchanged.
+    """
+    __tablename__ = 'odin_baseline'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, unique=True)
+    assessment_id = db.Column(db.Integer, db.ForeignKey('odin_assessment.id', ondelete='CASCADE'), nullable=False)
+    set_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    @staticmethod
+    def run_id(user_id):
+        """The id of the account's baseline run, or None when it has none."""
+        row = OdinBaseline.query.filter_by(user_id=user_id).first()
+        return row.assessment_id if row else None
+
+    @staticmethod
+    def choose(user_id, assessment_id):
+        """Makes one of the account's own runs its baseline, in place of any it had. None when the
+        account has no run with that id."""
+        run = db.session.get(OdinAssessment, assessment_id)
+        if run is None or run.user_id != user_id:
+            return None
+        row = OdinBaseline.query.filter_by(user_id=user_id).first()
+        if row is None:
+            row = OdinBaseline(user_id=user_id, assessment_id=assessment_id)
+            db.session.add(row)
+        else:
+            row.assessment_id, row.set_at = assessment_id, datetime.utcnow()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        return row
+
+    @staticmethod
+    def clear(user_id):
+        OdinBaseline.query.filter_by(user_id=user_id).delete()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+
+
 def initOdinRecords():
-    """Makes the two tables if the database does not have them yet, for generate_data. Changes
+    """Makes the tables if the database does not have them yet, for generate_data. Changes
     nothing else. An existing database gets them from scripts/db_upgrade.py, which creates every
     table the models have and the database does not."""
     db.create_all()
