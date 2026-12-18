@@ -12,11 +12,17 @@ class OdinPilot(db.Model):
     status = db.Column(db.String(12), nullable=False, default='new')
     submitted = db.Column(db.Date, nullable=False, default=date.today)
     follow_up = db.Column(db.Date)
+    # What the contact form's pilot fields add, all optional: the kind of organization, about how
+    # many athletes, and when the season starts. scripts/db_upgrade.py adds them to an older database.
+    kind = db.Column(db.String(20), nullable=True)
+    athletes = db.Column(db.Integer, nullable=True)
+    season = db.Column(db.String(60), nullable=True)
 
     def read(self):
         return dict(id=self.id, organization=self.organization, name=self.name, email=self.email,
                     message=self.message, status=self.status, submitted=self.submitted.isoformat(),
-                    follow_up=self.follow_up.isoformat() if self.follow_up else None)
+                    follow_up=self.follow_up.isoformat() if self.follow_up else None,
+                    kind=self.kind, athletes=self.athletes, season=self.season)
 
 
 def build_follow_up_queue(requests, today):
